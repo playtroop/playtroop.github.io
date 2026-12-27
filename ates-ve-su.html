@@ -28,7 +28,16 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #result{position:absolute;inset:0;z-index:6;display:none;place-items:center;background:#06121ac9;backdrop-filter:blur(8px)}#result .panel{max-width:390px}
 #exit{position:absolute;top:14px;left:14px;z-index:7;border:1px solid #ffffff25;background:#07131bcc;color:#fff;border-radius:10px;padding:8px 12px;font:700 12px Outfit;text-decoration:none}
 @media(max-width:700px){#shell{width:100vw;height:100dvh;box-shadow:none}.top{padding:12px}.pill{padding:6px 9px}.brand{font-size:11px}#mobileControls{display:flex;bottom:10%}.playerTag{font-size:10px;padding:6px 8px}#hud{padding:10px}.panel{border-radius:20px}.sub{font-size:12px}}
-@media(orientation:portrait) and (max-width:700px){#shell{width:100vw;height:100dvh}canvas{object-fit:cover}}
+@media(orientation:portrait) and (max-width:900px){
+ body{display:block}
+ #shell{position:absolute;left:50%;top:50%;width:100dvh;height:100vw;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;box-shadow:none}
+ canvas{width:100%;height:100%}
+ #mobileControls{bottom:7%;padding:0 4%}
+ #exit{top:8px;left:8px}
+}
+#rotateHint{display:none;position:fixed;inset:0;z-index:20;place-items:center;background:#06131bf2;color:#fff;text-align:center;padding:24px;font-weight:800;letter-spacing:1px}
+#rotateHint .inner{max-width:300px}
+#rotateHint .phone{font-size:54px;margin-bottom:12px;color:#ffd17a}
 </style>
 </head>
 <body>
@@ -36,6 +45,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <canvas id="game" width="1280" height="720" aria-label="Ateş ve Su oyun alanı"></canvas>
 <div class="top"><div class="brand">PLAY<b>TROOP</b> <span style="color:#8faeb7">/ LOST TEMPLE</span></div><div class="status"><div class="pill" id="roomCodeBadge" style="display:none;cursor:pointer" title="Oda kodunu kopyala">ODA <span id="roomCodeText">-----</span> ⧉</div><div class="pill">BÖLÜM <span id="level">01</span></div><div class="pill" id="connection">● ÇEVRİMDIŞI</div></div></div>
 <a id="exit" href="../">← PlayTroop</a>
+<div id="rotateHint"><div class="inner"><div class="phone">↻</div>OYUN YATAY MODDA OYNANIR<br><small style="display:block;margin-top:10px;color:#a9c0c8;font-weight:500;letter-spacing:0">Telefonunu yatay çevir.</small></div></div>
 <div id="hud"><div class="playerTag"><i class="orb fire"></i><span id="fireName">ATEŞ · Oyuncu 1</span></div><div class="playerTag"><i class="orb water"></i><span id="waterName">SU · Oyuncu 2</span></div></div>
 <div id="mobileControls"><div class="pad"><button class="ctrl" data-key="left">‹</button><button class="ctrl" data-key="right">›</button></div><div class="pad"><button class="ctrl" data-key="jump">↑</button></div></div>
 <div id="toast"></div>
@@ -44,7 +54,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <p class="sub">Kayıp Tapınak'a hoş geldin. İki oyuncu, tek hedef: elementlerin gücünü birleştir ve çıkış kapısını aç.</p>
 <div class="actions">
 <input id="playerName" class="field" maxlength="14" placeholder="OYUNCU ADIN" value="Oyuncu">
-<button class="btn" id="create">✦ YENİ ODA OLUŞTUR</button>
+<button class="btn" id="solo">▶ TEK BAŞINA OYNA</button>
+<button class="btn secondary" id="create">✦ ONLINE ODA OLUŞTUR</button>
 <div class="divider">VEYA ARKADAŞINA KATIL</div>
 <input id="roomCode" class="field" maxlength="5" placeholder="ODA KODU">
 <button class="btn blue" id="join">ODAYA KATIL</button>
@@ -60,7 +71,7 @@ const SUPABASE_URL="https://gwepgtvwximzflqsljbw.supabase.co";
 const SUPABASE_KEY="sb_publishable_RSfh6Og2toK3cyfDPCcSww_Wjq2F_7A";
 const $=id=>document.getElementById(id), canvas=$("game"),ctx=canvas.getContext("2d");
 const W=1280,H=720,ROOM_RE=/^[A-Z0-9]{5}$/;
-let supa=null,channel=null,roomCode="",playerId=crypto.randomUUID(),playerName="Oyuncu",role=0,host=false,joined=false,players={},world=null,raf=0,last=0,lastBroadcast=0,toastTimer=0;
+let supa=null,channel=null,roomCode="",playerId=crypto.randomUUID(),playerName="Oyuncu",role=0,host=false,joined=false,solo=false,players={},world=null,raf=0,last=0,lastBroadcast=0,toastTimer=0;
 const input={left:false,right:false,jump:false},remoteInput={left:false,right:false,jump:false};
 let lastJump=false,level=1;const LEVEL_COUNT=20;
 if(window.supabase?.createClient){supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}
@@ -94,6 +105,7 @@ function baseLevel(n=1){
  return {tick:0,done:false,level,players:[{x:90,y:558,vx:0,vy:0,w:42,h:62,on:false,alive:true},{x:145,y:558,vx:0,vy:0,w:42,h:62,on:false,alive:true}],platforms,pools,gems,switches:[{x:520,y:584,pressed:false},{x:760,y:584,pressed:false}],gateOpen:false,waterGate:false,fireGate:false,started:true};
 }
 async function connect(code,isHost){
+ solo=false;host=isHost;await enterImmersive();
  if(!supa){setNote("Online bağlantı modülü yüklenemedi. Sayfayı yenile.");return}
  if(channel){try{await supa.removeChannel(channel)}catch{}channel=null}
  roomCode=code;host=isHost;joined=false;role=isHost?0:1;$("roomCodeText").textContent=code;$("roomCodeBadge").style.display="block";
@@ -106,13 +118,23 @@ async function connect(code,isHost){
  channel.on("broadcast",{event:"restart"},({payload})=>{if(!host&&payload?.world){world=payload.world;level=payload.level||payload.world.level||1;$("level").textContent=String(level).padStart(2,"0")}});\n channel.on("broadcast",{event:"level"},({payload})=>{if(!host&&payload?.world){world=payload.world;level=payload.level;$("level").textContent=String(level).padStart(2,"0");$("result").style.display="none";say("Bölüm "+level+" başladı!")}});
  channel.subscribe(async status=>{if(status==="SUBSCRIBED"){await channel.track({name:playerName,role,joinedAt:Date.now()});joined=true;setConnection("● ONLINE");$("menu").style.display="none";setNote("Bağlanıyor…");if(isHost){world=null;level=1;$("level").textContent=String(level).padStart(2,"0");say("Oda kuruldu · Kod: "+code)}else{say("Odaya katıldın!");}beginGame(false)}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){setConnection("● BAĞLANTI HATASI");setNote("Bağlantı kurulamadı. Yeniden dene.")}});
 }
+async function enterImmersive(){
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch{}
+ try{if(screen.orientation?.lock)await screen.orientation.lock("landscape")}catch{}
+}
+function startSolo(){
+ enterImmersive();solo=true;host=true;joined=false;role=0;playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);
+ $("menu").style.display="none";$("roomCodeBadge").style.display="none";$("fireName").textContent="ATEŞ · "+playerName;$("waterName").textContent="SU · Bilgisayar yok";
+ $("connection").textContent="● TEK OYUNCU";level=1;$("level").textContent="01";world=baseLevel(1);setNote("Tek kişilik macera");beginGame(false);say("Tek kişilik mod · TAB ile karakter değiştir");
+}
 function beginGame(start=true){cancelAnimationFrame(raf);if(start&&host)world=baseLevel();last=performance.now();raf=requestAnimationFrame(loop)}
 function updateNames(){const vals=Object.values(players).sort((a,b)=>a.role-b.role);$("fireName").textContent="ATEŞ · "+(vals.find(p=>p.role===0)?.name||"Oyuncu 1");$("waterName").textContent="SU · "+(vals.find(p=>p.role===1)?.name||"Oyuncu 2")}
 function setInput(key,val){input[key]=val;if(joined)send("input",{id:playerId,input:{...input}})}
 function keydown(e){const k=e.key.toLowerCase();let key=null;if(k==="a"||k==="arrowleft")key="left";if(k==="d"||k==="arrowright")key="right";if(k==="w"||k==="arrowup"||k===" ")key="jump";if(key){e.preventDefault();setInput(key,true)}}
 function keyup(e){const k=e.key.toLowerCase();let key=null;if(k==="a"||k==="arrowleft")key="left";if(k==="d"||k==="arrowright")key="right";if(k==="w"||k==="arrowup"||k===" ")key="jump";if(key){e.preventDefault();setInput(key,false)}}
-window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup);window.addEventListener("blur",()=>{Object.keys(input).forEach(k=>setInput(k,false))});
+window.addEventListener("keydown",e=>{if(solo&&e.key==="Tab"){e.preventDefault();role=1-role;say(role===0?"ATEŞ kontrol ediliyor":"SU kontrol ediliyor");return}keydown(e)});window.addEventListener("keyup",keyup);window.addEventListener("blur",()=>{Object.keys(input).forEach(k=>setInput(k,false))});
 document.querySelectorAll(".ctrl").forEach(btn=>{const key=btn.dataset.key;const down=e=>{e.preventDefault();btn.classList.add("active");setInput(key,true)};const up=e=>{e.preventDefault();btn.classList.remove("active");setInput(key,false)};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("pointerleave",up)});
+$("solo").onclick=startSolo;
 $("create").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);let code=makeCode();$("roomCode").value=code;setNote("Oda oluşturuluyor…");await connect(code,true)};
 $("join").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);const code=$("roomCode").value.trim().toUpperCase();if(!ROOM_RE.test(code)){setNote("Lütfen 5 karakterli oda kodunu gir.");return}setNote("Odaya bağlanılıyor…");await connect(code,false)};
 $("roomCodeBadge").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);say("Oda kodu kopyalandı: "+roomCode)}catch{say("Oda kodun: "+roomCode)}};
@@ -123,7 +145,7 @@ function physics(dt){
  const platforms=world.platforms||[{x:0,y:620,w:1280,h:100}];
  const gates=[{x:605,y:490,w:28,h:130,open:world.gateOpen},{x:895,y:300,w:25,h:165,open:world.waterGate}];
  for(let i=0;i<2;i++){
-  const p=world.players[i],ctl=i===role?input:remoteInput;
+  const p=world.players[i],ctl=(solo?(i===role?input:remoteInput):(i===role?input:remoteInput));
   if(!p.alive)continue;
   p.vx=((ctl.right?1:0)-(ctl.left?1:0))*Math.max(220,250-(level-1)*2);
   p.x+=p.vx*dt;p.x=Math.max(18,Math.min(W-p.w-18,p.x));
@@ -196,6 +218,11 @@ function draw(t){
  }else{ctx.fillStyle="#fff";ctx.font="800 28px Outfit";ctx.textAlign="center";ctx.fillText("ODANIN KURULMASI BEKLENİYOR",640,370)}
 }
 function showResult(){$("result").style.display="grid";$("again").textContent=level>=LEVEL_COUNT?"TÜM BÖLÜMLER TAMAMLANDI":"SONRAKİ BÖLÜM →";$("again").disabled=level>=LEVEL_COUNT;say("Bölüm "+level+" tamamlandı!")}
+
+// Portrait devices get a landscape game surface; the browser orientation lock is attempted on start.
+const rotateHint=$("rotateHint");
+function syncOrientationHint(){rotateHint.style.display=(window.matchMedia("(orientation:portrait) and (max-width:900px)").matches&& !document.fullscreenElement)?"grid":"none"}
+window.addEventListener("resize",syncOrientationHint);document.addEventListener("fullscreenchange",syncOrientationHint);syncOrientationHint();
 })();
 </script>
 </body></html>
