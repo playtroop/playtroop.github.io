@@ -1,298 +1,208 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101b25"><title>Ateş ve Su: Kayıp Tapınak | PlayTroop</title>
-<meta name="description" content="PlayTroop Ateş ve Su — iki oyunculu gerçek zamanlı online tapınak macerası.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090f1d">
+<title>Ateş ve Su: Tapınak Macerası | PlayTroop</title>
+<meta name="description" content="PlayTroop Ateş ve Su. Modern görünümlü, mobil kontrollü platform ve bulmaca oyunu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--fire:#ff754b;--water:#54d9ff;--gold:#ffd77a;--panel:rgba(12,23,31,.88)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b141b;color:#f4f8f8;font-family:Outfit,system-ui,sans-serif}body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#25404a 0,#101b25 55%,#081017 100%)}
-#shell{width:min(100vw, calc(100dvh * 1.7778));height:min(100dvh, calc(100vw * .5625));position:relative;overflow:hidden;background:#101b25;box-shadow:0 24px 90px #0009}
+:root{--fire:#ff784f;--water:#55d9ff;--gold:#ffd77c}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070c16;color:#f7fbff;font-family:Outfit,system-ui,sans-serif;touch-action:none}
+body{display:grid;place-items:center}
+#gameShell{position:relative;width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);overflow:hidden;background:#0b1425;box-shadow:0 20px 90px #000b}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-.top{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:clamp(8px,1.6vw,18px);pointer-events:none;z-index:3}
-.brand{font-weight:900;letter-spacing:2px;font-size:clamp(10px,1.5vw,16px);text-shadow:0 2px 10px #000}.brand b{color:#ff9b64}
-.status{display:flex;gap:8px;align-items:center}.pill{border:1px solid #ffffff25;background:#07131dc9;border-radius:999px;padding:7px 12px;font-size:clamp(9px,1.2vw,13px);font-weight:700;backdrop-filter:blur(12px);box-shadow:0 5px 20px #0004}.pill span{color:var(--gold)}
-#menu{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#07131c33,#07131c9c)}
-.panel{width:min(460px,94%);padding:clamp(20px,4vw,34px);border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(145deg,#172d38f2,#0a1721f5);box-shadow:0 24px 80px #0009, inset 0 1px #ffffff18;text-align:center;backdrop-filter:blur(18px)}
-.logo{font-size:clamp(28px,5vw,48px);font-weight:900;line-height:1;letter-spacing:-2px;margin:0 0 8px}.logo .f{color:#ff8657;text-shadow:0 0 24px #ff603b88}.logo .w{color:#62dfff;text-shadow:0 0 24px #38caff88}
-.sub{margin:0 auto 22px;color:#b6c8ce;font-size:13px;line-height:1.55;max-width:330px}
-.actions{display:grid;gap:10px}.btn{border:0;border-radius:13px;padding:13px 16px;font:800 14px Outfit;cursor:pointer;color:#07131b;background:linear-gradient(100deg,#ff9a64,#ffd17a);box-shadow:0 8px 22px #ff915233;transition:.18s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn.secondary{color:#eaf7fa;background:#ffffff10;border:1px solid #ffffff25;box-shadow:none}.btn.blue{background:linear-gradient(100deg,#39bde9,#8be8ff)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.field{width:100%;border:1px solid #ffffff2b;background:#07131b;color:#fff;border-radius:12px;padding:13px;font:700 16px Outfit;text-align:center;letter-spacing:4px;text-transform:uppercase;outline:none}.field:focus{border-color:#6bdcff}
-.note{font-size:12px;color:#9eb5bd;min-height:18px;margin-top:12px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.divider{display:flex;align-items:center;gap:10px;color:#75909a;font-size:11px;margin:3px 0}.divider:before,.divider:after{content:"";height:1px;background:#ffffff20;flex:1}
-#hud{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:end;padding:12px 16px;pointer-events:none;z-index:2}
-.playerTag{display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:12px;background:#07131dcc;border:1px solid #ffffff22;font-size:12px;font-weight:800;box-shadow:0 6px 18px #0005}.orb{width:10px;height:10px;border-radius:50%;box-shadow:0 0 12px currentColor}.fire{color:#ff8154}.water{color:#61dfff}
-#mobileControls{position:absolute;inset:auto 0 8%;display:none;justify-content:space-between;padding:0 5%;z-index:4;pointer-events:none}
-.pad{display:flex;gap:10px;pointer-events:auto}.ctrl{width:clamp(48px,8vw,70px);height:clamp(48px,8vw,70px);border-radius:50%;border:1px solid #ffffff55;background:#071722bb;color:white;font-size:24px;font-weight:900;backdrop-filter:blur(8px);box-shadow:0 5px 18px #0007;touch-action:none;user-select:none}.ctrl:active,.ctrl.active{background:#ffffff40;transform:scale(.94)}
-#toast{position:absolute;left:50%;top:17%;transform:translate(-50%,-10px);z-index:6;background:#081923ed;border:1px solid #ffffff25;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}#toast.show{opacity:1;transform:translate(-50%,0)}
-#result{position:absolute;inset:0;z-index:6;display:none;place-items:center;background:#06121ac9;backdrop-filter:blur(8px)}#result .panel{max-width:390px}
-#exit{position:absolute;top:14px;left:14px;z-index:7;border:1px solid #ffffff25;background:#07131bcc;color:#fff;border-radius:10px;padding:8px 12px;font:700 12px Outfit;text-decoration:none}
-@media(max-width:700px){#shell{width:100vw;height:100dvh;box-shadow:none}.top{padding:12px}.pill{padding:6px 9px}.brand{font-size:11px}#mobileControls{display:flex;bottom:10%}.playerTag{font-size:10px;padding:6px 8px}#hud{padding:10px}.panel{border-radius:20px}.sub{font-size:12px}}
-@media(orientation:portrait) and (max-width:900px){
+.topbar{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(9px,1.5vw,18px);pointer-events:none}
+.brand{font-size:clamp(10px,1.3vw,15px);font-weight:900;letter-spacing:2px;text-shadow:0 2px 12px #000}.brand b{color:#ff9b61}
+.hud{display:flex;gap:7px;align-items:center}.chip{padding:7px 11px;border:1px solid #ffffff25;border-radius:999px;background:#07111dcc;backdrop-filter:blur(10px);font-size:clamp(9px,1.1vw,13px);font-weight:800}.chip strong{color:var(--gold)}
+#back{position:absolute;z-index:8;top:clamp(9px,1.4vw,16px);left:clamp(9px,1.4vw,16px);text-decoration:none;color:#fff;font-size:12px;font-weight:800;padding:8px 11px;border-radius:10px;border:1px solid #ffffff30;background:#07111dcc}
+#topBrand{margin-left:90px}
+#menu,#result,#pause{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:linear-gradient(130deg,#070d1bdc,#111a2dcc 60%,#080d19eF);backdrop-filter:blur(9px)}
+.panel{width:min(480px,94%);padding:clamp(21px,4vw,36px);border:1px solid #ffffff26;border-radius:25px;background:linear-gradient(145deg,#1a2942f5,#0b1425f7);box-shadow:0 25px 80px #000a,inset 0 1px #ffffff20;text-align:center}
+.logo{margin:0;font-size:clamp(31px,5.3vw,54px);font-weight:900;letter-spacing:-2px;line-height:1.05}.logo .fireText{color:#ff956b;text-shadow:0 0 26px #ff684c66}.logo .waterText{color:#70e4ff;text-shadow:0 0 26px #40cfff66}
+.sub{color:#b8c7d9;font-size:13px;line-height:1.6;margin:12px auto 22px;max-width:360px}
+.actions{display:grid;gap:10px}.btn{border:0;border-radius:13px;padding:14px 18px;font:900 14px Outfit;cursor:pointer;color:#101522;background:linear-gradient(100deg,#ff9567,#ffd27d);box-shadow:0 9px 25px #ff8a5230}.btn.secondary{background:#ffffff10;border:1px solid #ffffff2a;color:#f5f8ff;box-shadow:none}.btn:active{transform:scale(.98)}
+.hint{color:#9aabc0;font-size:11px;margin-top:14px;line-height:1.5}
+#mobileControls{position:absolute;inset:0;z-index:7;display:none;justify-content:space-between;align-items:flex-end;padding:0 3.5% 3.2%;pointer-events:none}
+.pad{display:flex;align-items:center;gap:clamp(8px,1.5vw,15px);pointer-events:auto}
+.ctrl{width:clamp(56px,7.4vw,82px);height:clamp(56px,7.4vw,82px);border-radius:50%;display:grid;place-items:center;border:2px solid #ffffff9c;color:#fff;font:900 clamp(25px,3vw,34px) Outfit;background:linear-gradient(145deg,#263e5deF,#091426f2);box-shadow:0 7px 24px #000a,inset 0 1px #ffffff35;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.ctrl.jump{background:linear-gradient(145deg,#ff9d68,#d94c3e);border-color:#ffe0bd}.ctrl.switch{border-color:#8be9ff;background:linear-gradient(145deg,#1c7897,#12314e)}
+.ctrl.active,.ctrl:active{filter:brightness(1.3);transform:scale(.93)}
+#activeTag{position:absolute;z-index:4;left:50%;top:clamp(58px,8vw,78px);transform:translateX(-50%);border:1px solid #ffffff30;border-radius:999px;padding:7px 13px;background:#081321d9;font-size:11px;font-weight:900;white-space:nowrap;pointer-events:none}
+#toast{position:absolute;z-index:12;left:50%;top:18%;transform:translate(-50%,-10px);padding:10px 16px;border-radius:999px;background:#081321ee;border:1px solid #ffffff30;font-size:12px;font-weight:800;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(hover:none),(max-width:1000px){#mobileControls{display:flex!important}}
+@media(orientation:portrait) and (max-width:1000px){
  body{display:block}
- #shell{position:absolute;left:50%;top:50%;width:min(100dvh,calc(100vw * 1.7778));height:min(100vw,calc(100dvh * .5625));max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;box-shadow:none}
- canvas{width:100%;height:100%}
- #mobileControls{bottom:7%;padding:0 4%}
- #exit{top:8px;left:8px}
+ #gameShell{position:absolute;left:50%;top:50%;width:100dvh;height:100vw;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
 }
-#rotateHint{display:none;position:fixed;inset:0;z-index:20;place-items:center;background:#06131bf2;color:#fff;text-align:center;padding:24px;font-weight:800;letter-spacing:1px}
-#rotateHint .inner{max-width:300px}
-#rotateHint .phone{font-size:54px;margin-bottom:12px;color:#ffd17a}
-
-/* Touch controls must remain visible on phones in BOTH portrait-rotated and native landscape layouts. */
-@media (pointer:coarse){
- #mobileControls{display:flex!important;visibility:visible!important;opacity:1!important;position:absolute;left:0;right:0;bottom:max(5%,env(safe-area-inset-bottom));z-index:12;justify-content:space-between;align-items:flex-end;padding-left:max(4%,env(safe-area-inset-left));padding-right:max(4%,env(safe-area-inset-right));pointer-events:none}
- #mobileControls .pad{display:flex;gap:clamp(8px,1.5vw,14px);pointer-events:auto}
- #mobileControls .ctrl{display:grid;place-items:center;width:clamp(52px,7.5vw,76px);height:clamp(52px,7.5vw,76px);font-size:clamp(23px,3vw,32px);border:2px solid #ffffff75;background:linear-gradient(145deg,#183746eF,#071722eF);box-shadow:0 5px 22px #0009,inset 0 1px 0 #ffffff35;touch-action:none;-webkit-tap-highlight-color:transparent}
- #mobileControls .ctrl:active,#mobileControls .ctrl.active{background:#ff9b64cc;border-color:#fff;transform:scale(.94)}
-}
-@media (pointer:coarse) and (orientation:landscape){
- #mobileControls{bottom:max(3%,env(safe-area-inset-bottom));padding-left:max(3%,env(safe-area-inset-left));padding-right:max(3%,env(safe-area-inset-right))}
-}
-
-/* MOBILE GAMEPAD — viewport width and pointer detection independent */
-@media (max-width:1100px), (hover:none) {
- #mobileControls{
-  display:flex!important;visibility:visible!important;opacity:1!important;
-  position:absolute!important;left:0!important;right:0!important;
-  bottom:max(4%,env(safe-area-inset-bottom))!important;
-  z-index:50!important;align-items:flex-end!important;
-  justify-content:space-between!important;padding-left:clamp(10px,4vw,44px)!important;
-  padding-right:clamp(10px,4vw,44px)!important;
-  pointer-events:none!important;transform:none!important;
- }
- #mobileControls .pad{display:flex!important;gap:clamp(8px,1.8vw,16px)!important;pointer-events:auto!important}
- #mobileControls .ctrl{
-  display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;
-  width:clamp(58px,8vw,82px)!important;height:clamp(58px,8vw,82px)!important;
-  min-width:58px!important;min-height:58px!important;border-radius:50%!important;
-  color:#fff!important;font-size:clamp(25px,3.5vw,34px)!important;font-weight:900!important;
-  border:2px solid #ffffffa8!important;
-  background:linear-gradient(145deg,#254b5bF2,#071722F2)!important;
-  box-shadow:0 5px 22px #000b,inset 0 1px 0 #ffffff45!important;
-  touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;
-  -webkit-tap-highlight-color:transparent!important;
- }
- #mobileControls .ctrl:active,#mobileControls .ctrl.active{
-  background:linear-gradient(145deg,#ffad70,#e65e39)!important;border-color:#fff!important;
-  transform:scale(.93)!important;
- }
-}
-@media (max-width:1100px) and (orientation:landscape){
- #mobileControls{bottom:max(3%,env(safe-area-inset-bottom))!important;padding-left:3%!important;padding-right:3%!important}
-}
-
+@media(orientation:landscape) and (hover:none){#mobileControls{padding-bottom:2.2%}}
 </style>
 </head>
 <body>
-<div id="shell">
-<canvas id="game" width="1280" height="720" aria-label="Ateş ve Su oyun alanı"></canvas>
-<div class="top"><div class="brand">PLAY<b>TROOP</b> <span style="color:#8faeb7">/ LOST TEMPLE</span></div><div class="status"><div class="pill" id="roomCodeBadge" style="display:none;cursor:pointer" title="Oda kodunu kopyala">ODA <span id="roomCodeText">-----</span> ⧉</div><div class="pill">BÖLÜM <span id="level">01</span></div><div class="pill" id="connection">● ÇEVRİMDIŞI</div></div></div>
-<a id="exit" href="../">← PlayTroop</a>
-<div id="hud"><div class="playerTag"><i class="orb fire"></i><span id="fireName">ATEŞ · Oyuncu 1</span></div><div class="playerTag"><i class="orb water"></i><span id="waterName">SU · Oyuncu 2</span></div></div>
-<div id="mobileControls"><div class="pad"><button class="ctrl" data-key="left">‹</button><button class="ctrl" data-key="right">›</button></div><div class="pad"><button class="ctrl" id="switchCharacter" aria-label="Karakter değiştir">⇄</button><button class="ctrl" data-key="jump">↑</button></div></div>
-<div id="toast"></div>
-<div id="menu"><div class="panel">
-<h1 class="logo"><span class="f">ATEŞ</span> <span style="color:#d8e8ec">&</span> <span class="w">SU</span></h1>
-<p class="sub">Kayıp Tapınak'a hoş geldin. İki oyuncu, tek hedef: elementlerin gücünü birleştir ve çıkış kapısını aç.</p>
-<div class="actions">
-<input id="playerName" class="field" maxlength="14" placeholder="OYUNCU ADIN" value="Oyuncu">
-<button class="btn" id="solo">▶ TEK BAŞINA OYNA</button>
-<button class="btn secondary" id="create">✦ ONLINE ODA OLUŞTUR</button>
-<div class="divider">VEYA ARKADAŞINA KATIL</div>
-<input id="roomCode" class="field" maxlength="5" placeholder="ODA KODU">
-<button class="btn blue" id="join">ODAYA KATIL</button>
-</div><div class="note" id="menuNote">İki farklı cihazdan aynı odaya bağlanın. Ücretsiz online.</div>
-</div></div>
-<div id="result"><div class="panel"><h2 class="logo">TAPINAK <span style="color:#ffd77a">TAMAMLANDI!</span></h2><p class="sub">Ateş ve Su birlikte başardı. Ekip çalışması kazandı!</p><button class="btn" id="again">SONRAKİ BÖLÜM →</button><button class="btn secondary" id="backMenu" style="margin-top:9px">ANA MENÜ</button></div></div>
+<div id="gameShell">
+<canvas id="game" width="1280" height="720"></canvas>
+<a id="back" href="./">← PLAYTROOP</a>
+<div class="topbar"><div id="topBrand" class="brand">PLAY<b>TROOP</b> <span style="color:#9fb0c5">/ TEMPLE RUNES</span></div><div class="hud"><div class="chip">BÖLÜM <strong id="levelNo">01</strong></div><div class="chip">KRİSTAL <strong id="gemCount">0/6</strong></div><div class="chip">♥ <strong id="lives">3</strong></div></div></div>
+<div id="activeTag">🔥 ATEŞ KONTROL EDİLİYOR</div>
+<div id="mobileControls">
+ <div class="pad"><button class="ctrl" data-key="left" aria-label="Sola git">◀</button><button class="ctrl" data-key="right" aria-label="Sağa git">▶</button></div>
+ <div class="pad"><button class="ctrl switch" id="switchBtn" aria-label="Karakter değiştir">⇄</button><button class="ctrl jump" data-key="jump" aria-label="Zıpla">↑</button></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div id="toast"></div>
+<div id="menu"><div class="panel"><h1 class="logo"><span class="fireText">ATEŞ</span> <span style="color:#e7efff">&</span> <span class="waterText">SU</span></h1><p class="sub">Kadim tapınağın kapılarını aç. İki karakteri sırayla yönet, kendi kristallerini topla ve tehlikeli havuzlardan kaçın.</p><div class="actions"><button class="btn" id="startBtn">▶ MACERAYA BAŞLA</button><button class="btn secondary" id="howBtn">NASIL OYNANIR?</button></div><div class="hint">Telefon: ekrandaki tuşlar · Bilgisayar: A/D veya ←/→, W/↑/Boşluk zıplama, TAB karakter değiştir.</div></div></div>
+<div id="result" style="display:none"><div class="panel"><h2 class="logo">BÖLÜM <span class="waterText">TAMAMLANDI!</span></h2><p class="sub" id="resultText">Harika! Bir sonraki tapınak seni bekliyor.</p><div class="actions"><button class="btn" id="nextBtn">SONRAKİ BÖLÜM →</button><button class="btn secondary" id="menuBtn">ANA MENÜ</button></div></div></div>
+<div id="pause" style="display:none"><div class="panel"><h2 class="logo">DURAKLATILDI</h2><p class="sub">Maceraya kaldığın yerden devam et.</p><button class="btn" id="resumeBtn">DEVAM ET</button></div></div>
+</div>
 <script>
-(()=> {
+(()=>{
 "use strict";
-const SUPABASE_URL="https://gwepgtvwximzflqsljbw.supabase.co";
-const SUPABASE_KEY="sb_publishable_RSfh6Og2toK3cyfDPCcSww_Wjq2F_7A";
-const $=id=>document.getElementById(id), canvas=$("game"),ctx=canvas.getContext("2d");
-const W=1280,H=720,ROOM_RE=/^[A-Z0-9]{5}$/;
-let supa=null,channel=null,roomCode="",playerId=crypto.randomUUID(),playerName="Oyuncu",role=0,host=false,joined=false,solo=false,players={},world=null,raf=0,last=0,lastBroadcast=0,toastTimer=0;
-const input={left:false,right:false,jump:false},remoteInput={left:false,right:false,jump:false};
-let lastJump=false,level=1;const LEVEL_COUNT=20;
-if(window.supabase?.createClient){supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}
-function say(message){$("toast").textContent=message;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200)}
-function setNote(message){$("menuNote").textContent=message}
-function setConnection(s){$("connection").textContent=s}
-function makeCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
-function send(event,payload){if(channel&&joined)channel.send({type:"broadcast",event,payload})}
-function baseLevel(n=1){
- level=Math.max(1,Math.min(LEVEL_COUNT,n));
- const platforms=[{x:0,y:620,w:1280,h:100}];
- // Her bölümde yükselti düzeni değişir; ilerledikçe platformlar daralır ve sıçrama aralıkları artar.
- const pattern=(level-1)%5;
- const width=Math.max(112,190-Math.floor((level-1)/3)*10);
- for(let i=0;i<6;i++){
-  const x=55+i*195;
-  const wave=[0,1,2,1,0,2][(i+pattern)%6];
-  const stepHeight=50+Math.min(4,Math.floor((level-1)/5));const y=540-wave*stepHeight;
-  platforms.push({x,y,w:width,h:22});
- }
- const pools=[];
- const poolCount=Math.min(5,1+Math.floor((level-1)/4));
- for(let i=0;i<poolCount;i++){const x=260+i*185+((level+i)%3)*18;pools.push({x,w:70+Math.min(38,level*2),type:(i+level)%2})}
- const gemCount=Math.min(8,3+Math.floor((level-1)/3));
- const gems=[];
- for(let i=0;i<gemCount;i++){
-  const plat=platforms[1+Math.floor(i*6/gemCount)];
-  const px=plat.x+plat.w/2;
-  gems.push({x:px,y:Math.max(170,plat.y-38),type:i%2,taken:false});
- }
- return {tick:0,done:false,level,players:[{x:90,y:558,vx:0,vy:0,w:42,h:62,on:false,alive:true},{x:145,y:558,vx:0,vy:0,w:42,h:62,on:false,alive:true}],platforms,pools,gems,switches:[{x:520,y:584,pressed:false},{x:760,y:584,pressed:false}],gateOpen:false,waterGate:false,fireGate:false,started:true};
+const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");
+const W=1280,H=720;
+let level=1,lives=3,active=0,playing=false,paused=false,last=0,raf=0,toastTimer=0,elapsed=0;
+const keys={left:false,right:false,jump:false},jumpBuffer=[0,0];
+let world=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1600)}
+function layout(){
+ const shell=$("gameShell"),mobile=$("mobileControls");
+ const isTouch=matchMedia("(hover:none)").matches||navigator.maxTouchPoints>0||innerWidth<1000;
+ mobile.style.display=isTouch?"flex":"none";
 }
-async function connect(code,isHost){
- solo=false;host=isHost;await enterImmersive();
- if(!supa){setNote("Online bağlantı modülü yüklenemedi. Sayfayı yenile.");return}
- if(channel){try{await supa.removeChannel(channel)}catch{}channel=null}
- roomCode=code;host=isHost;joined=false;role=isHost?0:1;$("roomCodeText").textContent=code;$("roomCodeBadge").style.display="block";
- channel=supa.channel("firewater-"+code,{config:{broadcast:{self:false},presence:{key:playerId}}});
- channel.on("presence",{event:"sync"},()=>{const state=channel.presenceState();const ids=Object.keys(state);players={};ids.forEach((id,i)=>{const p=state[id]?.[0]||{};players[id]={id,name:p.name||"Oyuncu",role:p.role??i}});const others=ids.filter(id=>id!==playerId);if(host&&others.length){const other=players[others[0]];if(other)other.role=1}updateNames();if(ids.length>=2){setNote("İki oyuncu bağlandı. Macera başlıyor!");if(host&&!world){world=baseLevel(level);send("start",{world,roomCode,level})}}else setNote("Oda hazır. Arkadaşını bekliyoruz… Kod: "+roomCode)});
- channel.on("broadcast",{event:"start"},({payload})=>{if(!host&&payload?.world){world=payload.world;level=payload.level||payload.world.level||1;$("level").textContent=String(level).padStart(2,"0");role=1;beginGame()}});
- channel.on("broadcast",{event:"input"},({payload})=>{if(host&&payload?.id!==playerId)Object.assign(remoteInput,payload.input||{})});
- channel.on("broadcast",{event:"state"},({payload})=>{if(!host&&payload?.world)world=payload.world});
- channel.on("broadcast",{event:"finish"},()=>showResult());
- channel.on("broadcast",{event:"restart"},({payload})=>{if(!host&&payload?.world){world=payload.world;level=payload.level||payload.world.level||1;$("level").textContent=String(level).padStart(2,"0")}});
- channel.on("broadcast",{event:"level"},({payload})=>{if(!host&&payload?.world){world=payload.world;level=payload.level;$("level").textContent=String(level).padStart(2,"0");$("result").style.display="none";say("Bölüm "+level+" başladı!")}});
- channel.subscribe(async status=>{if(status==="SUBSCRIBED"){await channel.track({name:playerName,role,joinedAt:Date.now()});joined=true;setConnection("● ONLINE");$("menu").style.display="none";setNote("Bağlanıyor…");if(isHost){world=null;level=1;$("level").textContent=String(level).padStart(2,"0");say("Oda kuruldu · Kod: "+code)}else{say("Odaya katıldın!");}beginGame(false)}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){setConnection("● BAĞLANTI HATASI");setNote("Bağlantı kurulamadı. Yeniden dene.")}});
+window.addEventListener("resize",layout,{passive:true});window.addEventListener("orientationchange",()=>setTimeout(layout,120));layout();
+function makeLevel(n){
+ const layouts=[
+  {plats:[[0,620,1280,100],[180,525,190,22],[440,450,180,22],[700,520,190,22],[970,430,180,22]],hazards:[[350,580,100,40,1],[640,580,105,40,0],[900,580,90,40,1]],gems:[[260,480,0],[520,405,1],[775,475,0],[1040,385,1],[610,565,0],[850,565,1]]},
+  {plats:[[0,620,1280,100],[130,535,170,22],[370,460,160,22],[590,385,170,22],[830,465,170,22],[1060,385,150,22]],hazards:[[300,580,100,40,0],[540,580,110,40,1],[780,580,100,40,0],[1000,580,90,40,1]],gems:[[205,490,0],[445,415,1],[665,340,0],[905,420,1],[1135,340,0],[700,565,1],[360,565,0],[970,565,1]]},
+  {plats:[[0,620,1280,100],[100,530,160,22],[330,445,150,22],[560,360,160,22],[790,445,150,22],[1020,530,160,22]],hazards:[[260,580,100,40,1],[490,580,100,40,0],[720,580,100,40,1],[950,580,100,40,0]],gems:[[175,485,0],[405,400,1],[635,315,0],[865,400,1],[1095,485,0],[620,565,1],[870,565,0],[390,565,1],[1080,565,0]]}
+ ];
+ const src=layouts[(n-1)%layouts.length],plats=src.plats.map(p=>({x:p[0],y:p[1],w:p[2],h:p[3]}));
+ const hazards=src.hazards.map(h=>({x:h[0],y:h[1],w:h[2],h:h[3],type:h[4]}));
+ const gems=src.gems.map((g,i)=>({x:g[0],y:g[1],type:g[2],taken:false,phase:i*1.7}));
+ return {players:[{x:70,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1},{x:125,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1}],plats,hazards,gems,exit:{x:1175,y:515,w:55,h:105},tick:0};
 }
-async function enterImmersive(){
- try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch{}
- try{if(screen.orientation?.lock)await screen.orientation.lock("landscape")}catch{}
+function startGame(){
+ level=1;lives=3;active=0;world=makeLevel(level);playing=true;paused=false;elapsed=0;
+ $("menu").style.display="none";$("result").style.display="none";$("pause").style.display="none";updateHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
-function startSolo(){
- enterImmersive();solo=true;host=true;joined=false;role=0;playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);
- $("menu").style.display="none";$("roomCodeBadge").style.display="none";$("fireName").textContent="ATEŞ · "+playerName;$("waterName").textContent="SU · Bilgisayar yok";
- $("connection").textContent="● TEK OYUNCU";level=1;$("level").textContent="01";world=baseLevel(1);setNote("Tek kişilik macera");beginGame(false);say("Tek kişilik mod · ⇄ veya TAB ile karakter değiştir");
+function updateHud(){
+ $("levelNo").textContent=String(level).padStart(2,"0");
+ $("lives").textContent=String(lives);
+ const got=world?world.gems.filter(g=>g.taken).length:0;
+ $("gemCount").textContent=got+"/"+(world?world.gems.length:0);
+ $("activeTag").textContent=active===0?"🔥 ATEŞ KONTROL EDİLİYOR":"💧 SU KONTROL EDİLİYOR";
+ $("activeTag").style.borderColor=active===0?"#ff956b88":"#62ddff88";
 }
-function beginGame(start=true){cancelAnimationFrame(raf);if(start&&host)world=baseLevel();last=performance.now();raf=requestAnimationFrame(loop)}
-function updateNames(){const vals=Object.values(players).sort((a,b)=>a.role-b.role);$("fireName").textContent="ATEŞ · "+(vals.find(p=>p.role===0)?.name||"Oyuncu 1");$("waterName").textContent="SU · "+(vals.find(p=>p.role===1)?.name||"Oyuncu 2")}
-function setInput(key,val){input[key]=val;if(joined)send("input",{id:playerId,input:{...input}})}
-function keydown(e){const k=e.key.toLowerCase();let key=null;if(k==="a"||k==="arrowleft")key="left";if(k==="d"||k==="arrowright")key="right";if(k==="w"||k==="arrowup"||k===" ")key="jump";if(key){e.preventDefault();setInput(key,true)}}
-function keyup(e){const k=e.key.toLowerCase();let key=null;if(k==="a"||k==="arrowleft")key="left";if(k==="d"||k==="arrowright")key="right";if(k==="w"||k==="arrowup"||k===" ")key="jump";if(key){e.preventDefault();setInput(key,false)}}
-window.addEventListener("keydown",e=>{if(solo&&e.key==="Tab"){e.preventDefault();role=1-role;say(role===0?"ATEŞ kontrol ediliyor":"SU kontrol ediliyor");return}keydown(e)});window.addEventListener("keyup",keyup);window.addEventListener("blur",()=>{Object.keys(input).forEach(k=>setInput(k,false))});
-const mobileControls=$("mobileControls");
-function revealMobileControls(){
- if(!mobileControls)return;
- const show=window.innerWidth<=1100||navigator.maxTouchPoints>0;
- if(show){mobileControls.style.setProperty("display","flex","important");mobileControls.style.setProperty("visibility","visible","important");mobileControls.style.setProperty("opacity","1","important");}
+function switchPlayer(){if(!playing||paused)return;active=1-active;updateHud();toast(active===0?"Ateş karakteri seçildi":"Su karakteri seçildi")}
+function setKey(k,v){if(!(k in keys))return;keys[k]=v;if(k==="jump"&&v)jumpBuffer[active]=.18}
+function keyMap(e,down){
+ const k=e.key.toLowerCase();
+ if(["arrowleft","arrowright","arrowup"," ","tab","a","d","escape"].includes(k))e.preventDefault();
+ if(k==="a"||k==="arrowleft")setKey("left",down);
+ if(k==="d"||k==="arrowright")setKey("right",down);
+ if(k==="w"||k==="arrowup"||k===" ")setKey("jump",down);
+ if(down&&k==="tab")switchPlayer();
+ if(down&&k==="escape"){if(playing){paused=!paused;$("pause").style.display=paused?"grid":"none";if(!paused){last=performance.now();raf=requestAnimationFrame(loop)}else cancelAnimationFrame(raf)}}
 }
-revealMobileControls();
-window.addEventListener("resize",revealMobileControls,{passive:true});
-window.addEventListener("orientationchange",()=>setTimeout(revealMobileControls,150));
-document.addEventListener("fullscreenchange",()=>setTimeout(revealMobileControls,100));
-document.querySelectorAll("#mobileControls .ctrl[data-key]").forEach(btn=>{
- const key=btn.dataset.key;
- const down=e=>{e.preventDefault();if(btn.setPointerCapture&&e.pointerId!==undefined){try{btn.setPointerCapture(e.pointerId)}catch{}}btn.classList.add("active");setInput(key,true)};
- const up=e=>{e.preventDefault();btn.classList.remove("active");setInput(key,false)};
- btn.addEventListener("pointerdown",down);
- btn.addEventListener("pointerup",up);
- btn.addEventListener("pointercancel",up);
- btn.addEventListener("lostpointercapture",up);
+window.addEventListener("keydown",e=>keyMap(e,true));window.addEventListener("keyup",e=>keyMap(e,false));
+window.addEventListener("blur",()=>{keys.left=keys.right=keys.jump=false});
+document.querySelectorAll("#mobileControls [data-key]").forEach(btn=>{
+ const k=btn.dataset.key;
+ const down=e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch{}btn.classList.add("active");setKey(k,true)};
+ const up=e=>{e.preventDefault();btn.classList.remove("active");setKey(k,false)};
+ btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("lostpointercapture",up);
  btn.addEventListener("contextmenu",e=>e.preventDefault());
 });
-$("solo").onclick=startSolo;
-$("switchCharacter").onclick=()=>{if(solo){role=1-role;say(role===0?"ATEŞ kontrol ediliyor":"SU kontrol ediliyor")}};
-$("create").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);let code=makeCode();$("roomCode").value=code;setNote("Oda oluşturuluyor…");await connect(code,true)};
-$("join").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);const code=$("roomCode").value.trim().toUpperCase();if(!ROOM_RE.test(code)){setNote("Lütfen 5 karakterli oda kodunu gir.");return}setNote("Odaya bağlanılıyor…");await connect(code,false)};
-$("roomCodeBadge").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);say("Oda kodu kopyalandı: "+roomCode)}catch{say("Oda kodun: "+roomCode)}};
-$("again").onclick=()=>{if(!host){say("Sonraki bölümü oda sahibi başlatabilir.");return}if(level>=LEVEL_COUNT){say("Tüm 20 bölüm tamamlandı!");return}level++;world=baseLevel(level);$("level").textContent=String(level).padStart(2,"0");send("level",{world,level});$("result").style.display="none";beginGame(false);say("Bölüm "+level+" başladı!")};
-$("backMenu").onclick=()=>location.reload();
-function physics(dt){
- if(!world||!host||world.done)return;
- const platforms=world.platforms||[{x:0,y:620,w:1280,h:100}];
- const gates=[{x:605,y:490,w:28,h:130,open:world.gateOpen},{x:895,y:300,w:25,h:165,open:world.waterGate}];
- for(let i=0;i<2;i++){
-  const p=world.players[i],ctl=(solo?(i===role?input:remoteInput):(i===role?input:remoteInput));
-  if(!p.alive)continue;
-  p.vx=((ctl.right?1:0)-(ctl.left?1:0))*Math.max(220,250-(level-1)*2);
-  p.x+=p.vx*dt;p.x=Math.max(18,Math.min(W-p.w-18,p.x));
-  if(ctl.jump&&!p._jump&&!p.on)p.vy=-Math.max(555,600-(level-1)*1.5);
-  p._jump=ctl.jump;
-  p.vy=Math.min(950,p.vy+1480*dt);const oldY=p.y;p.y+=p.vy*dt;p.on=false;
-  for(const pl of platforms){if(p.x+p.w>pl.x&&p.x<pl.x+pl.w&&oldY+p.h<=pl.y+10&&p.y+p.h>=pl.y&&p.vy>=0){p.y=pl.y-p.h;p.vy=0;p.on=true}}
-  for(const g of gates){if(!g.open&&p.x+p.w>g.x&&p.x<g.x+g.w&&p.y+p.h>g.y&&p.y<g.y+g.h){if(p.vx>0)p.x=g.x-p.w-1;else if(p.vx<0)p.x=g.x+g.w+1}}
-  if(p.y>H+100){p.x=i===0?90:145;p.y=558;p.vy=0}
-  for(const hazard of (world.pools||[])){
-   if(p.y+p.h>590&&p.x+p.w>hazard.x&&p.x<hazard.x+hazard.w&&((hazard.type===0&&i===0)||(hazard.type===1&&i===1))){
-    p.x=i===0?90:145;p.y=558;p.vy=0;
-   }
+$("switchBtn").addEventListener("click",switchPlayer);
+$("startBtn").onclick=startGame;
+$("howBtn").onclick=()=>toast("Kristalleri topla, renkli havuzlardan kaç, iki karakteri de çıkışa götür.");
+$("resumeBtn").onclick=()=>{paused=false;$("pause").style.display="none";last=performance.now();raf=requestAnimationFrame(loop)};
+$("nextBtn").onclick=()=>{level++;lives=3;active=0;world=makeLevel(level);$("result").style.display="none";updateHud();last=performance.now();raf=requestAnimationFrame(loop)};
+$("menuBtn").onclick=()=>{playing=false;$("result").style.display="none";$("menu").style.display="grid"};
+function respawn(p){p.x=p===world.players[0]?70:125;p.y=558;p.vx=0;p.vy=0;p.ground=false}
+function hurt(p){lives--;respawn(p);updateHud();toast("Dikkat! Tehlikeli sıvıya değdin.");if(lives<=0){playing=false;$("result").style.display="grid";$("resultText").textContent="Hakların bitti. Yeniden deneyebilirsin.";$("nextBtn").textContent="TEKRAR DENE";$("nextBtn").onclick=()=>{lives=3;world=makeLevel(level);active=0;playing=true;$("result").style.display="none";updateHud();last=performance.now();raf=requestAnimationFrame(loop)}}}
+function update(dt){
+ if(!playing||paused)return;
+ elapsed+=dt;world.tick++;
+ const p=world.players[active];
+ const dir=(keys.right?1:0)-(keys.left?1:0);
+ p.vx+=((dir*285)-p.vx)*Math.min(1,dt*13);
+ if(!dir)p.vx*=Math.pow(.001,dt);
+ if(dir)p.face=dir;
+ if(jumpBuffer[active]>0){if(p.ground){p.vy=-620;p.ground=false;jumpBuffer[active]=0}else jumpBuffer[active]=Math.max(0,jumpBuffer[active]-dt)}
+ p.vy=Math.min(900,p.vy+1550*dt);
+ const oldBottom=p.y+p.h;
+ p.x=clamp(p.x+p.vx*dt,0,W-p.w);
+ p.y+=p.vy*dt;p.ground=false;
+ if(p.vy>=0){
+  for(const pl of world.plats){
+   const overlap=p.x+p.w>pl.x+3&&p.x<pl.x+pl.w-3;
+   if(overlap&&oldBottom<=pl.y+8&&p.y+p.h>=pl.y){p.y=pl.y-p.h;p.vy=0;p.ground=true;break}
   }
  }
- for(const gem of world.gems){if(gem.taken)continue;const p=world.players[gem.type];if(Math.hypot(p.x+p.w/2-gem.x,p.y+p.h/2-gem.y)<46)gem.taken=true}
- const all=world.gems.every(g=>g.taken);world.gateOpen=all;
- world.switches[0].pressed=world.players[0].x+world.players[0].w>500&&world.players[0].x<550&&world.players[0].y>540;
- world.switches[1].pressed=world.players[1].x+world.players[1].w>740&&world.players[1].x<790&&world.players[1].y>540;
- world.waterGate=world.switches[0].pressed||world.switches[1].pressed;
- if(world.players.every(p=>p.x>1160&&p.y>300)&&all){world.done=true;send("finish",{});showResult()}
- world.tick++;
-}
-function loop(now){const dt=Math.min(.035,(now-last)/1000||0);last=now;if(host){physics(dt);if(joined&&now-lastBroadcast>55){send("state",{world});lastBroadcast=now}}draw(now);raf=requestAnimationFrame(loop)}
-function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
-function glow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,"transparent");ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
-function drawBackground(t){
- const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#09253a");sky.addColorStop(.42,"#1c514d");sky.addColorStop(.78,"#345a48");sky.addColorStop(1,"#10252a");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- glow(620,200,500,"#62b98a55");glow(1080,80,280,"#e5b96b33");
- // distant temple silhouettes
- for(let i=0;i<8;i++){let x=i*180-30;ctx.fillStyle=i%2?"#19353a":"#214448";ctx.fillRect(x,260,120,370);ctx.fillRect(x-20,250,160,20);ctx.fillRect(x+12,220,96,18);ctx.fillRect(x+30,190,60,32)}
- // pillars and carved stone
- for(let i=0;i<7;i++){let x=i*215-40;const g=ctx.createLinearGradient(x,0,x+65,0);g.addColorStop(0,"#263e40");g.addColorStop(.5,"#587064");g.addColorStop(1,"#1a3034");ctx.fillStyle=g;ctx.fillRect(x,285,66,350);ctx.fillStyle="#789079";ctx.fillRect(x-8,280,82,14);ctx.fillRect(x-5,610,76,16);ctx.strokeStyle="#a7b28b55";ctx.lineWidth=2;for(let y=330;y<590;y+=48){ctx.beginPath();ctx.moveTo(x+12,y);ctx.lineTo(x+54,y);ctx.stroke()}}
- // hanging vines
- for(let i=0;i<20;i++){let x=(i*97+35)%W;ctx.strokeStyle="#315f4c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x-25,70,x+35,95,x+5,170+(i%3)*30);ctx.stroke();for(let j=0;j<3;j++){ctx.fillStyle="#4e8b5b";ctx.beginPath();ctx.ellipse(x+j*7,70+j*25,13,5,j*.7,0,Math.PI*2);ctx.fill()}}
- // floating motes
- for(let i=0;i<55;i++){let x=(i*173+(t*.012*(i%3+1)))%W,y=(i*83+Math.sin(t*.001+i)*22)%560;ctx.fillStyle=i%3?"#b6e7b477":"#ffd98b88";ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill()}
-}
-function drawPlatforms(){
- const plats=world?.platforms||[{x:0,y:620,w:1280,h:100}];
- for(const p of plats){const g=ctx.createLinearGradient(0,p.y,0,p.y+p.h);g.addColorStop(0,"#d0c18c");g.addColorStop(.16,"#7d9676");g.addColorStop(.48,"#536e5d");g.addColorStop(1,"#263c3b");rounded(p.x,p.y,p.w,p.h,6,g,"#e0d09b");ctx.fillStyle="#f1dda0";ctx.fillRect(p.x+5,p.y+2,p.w-10,3);for(let x=p.x+14;x<p.x+p.w-8;x+=34){ctx.fillStyle="#d1c28a66";ctx.fillRect(x,p.y+9,15,2)}}
- for(const hazard of (world?.pools||[])){
-  const x=hazard.x,w=hazard.w;
-  if(hazard.type===0){const gr=ctx.createLinearGradient(0,580,0,620);gr.addColorStop(0,"#75edff");gr.addColorStop(1,"#0878b8");ctx.fillStyle=gr;ctx.fillRect(x,590,w,30);glow(x+w/2,590,55,"#45dfff66")}
-  else{const gr=ctx.createLinearGradient(0,580,0,620);gr.addColorStop(0,"#ffd06a");gr.addColorStop(1,"#bb291b");ctx.fillStyle=gr;ctx.fillRect(x,590,w,30);glow(x+w/2,590,65,"#ff4d1d88")}
-  ctx.fillStyle="#ffffff88";for(let q=x+8;q<x+w-6;q+=24){ctx.beginPath();ctx.ellipse(q,594+Math.sin(performance.now()/230+q)*3,9,2,0,0,Math.PI*2);ctx.fill()}
+ for(const hz of world.hazards){
+  const overlap=p.x+p.w>hz.x+7&&p.x<hz.x+hz.w-7&&p.y+p.h>hz.y+3&&p.y+p.h<hz.y+hz.h+30;
+  if(overlap){hurt(p);break}
+ }
+ if(p.y>H+70){hurt(p)}
+ for(const g of world.gems){
+  if(g.taken||g.type!==active)continue;
+  if(Math.hypot(p.x+p.w/2-g.x,p.y+p.h/2-g.y)<37){g.taken=true;toast("Kristal toplandı!");updateHud()}
+ }
+ const all=world.gems.every(g=>g.taken);
+ if(all&&world.players.every(q=>q.x+q.w>world.exit.x&&q.y+q.h>world.exit.y-15)){
+  playing=false;$("result").style.display="grid";$("resultText").textContent="İki karakter de çıkışa ulaştı. Bir sonraki tapınak daha zorlu!";$("nextBtn").textContent="SONRAKİ BÖLÜM →";
+  $("nextBtn").onclick=()=>{level++;lives=3;active=0;world=makeLevel(level);$("result").style.display="none";updateHud();last=performance.now();raf=requestAnimationFrame(loop)};
  }
 }
-function drawGates(){if(!world)return;const gates=[{x:605,y:490,w:28,h:130,open:world.gateOpen},{x:895,y:300,w:25,h:165,open:world.waterGate}];for(const g of gates){if(g.open)continue;rounded(g.x,g.y,g.w,g.h,5,"#253b3b","#c6b78a");for(let y=g.y+10;y<g.y+g.h;y+=22){ctx.fillStyle="#bcae7d";ctx.fillRect(g.x+5,y,g.w-10,4)}glow(g.x+g.w/2,g.y+g.h/2,60,"#f4cb7440")}}
-function drawGem(g,t){if(g.taken)return;const color=g.type===0?"#ff9a61":"#67e5ff";glow(g.x,g.y,48,color+"55");ctx.save();ctx.translate(g.x,g.y+Math.sin(t/330+g.x)*5);ctx.rotate(Math.PI/4);ctx.shadowColor=color;ctx.shadowBlur=22;const gr=ctx.createLinearGradient(-15,-20,15,20);gr.addColorStop(0,"#fff");gr.addColorStop(.25,color);gr.addColorStop(1,g.type===0?"#a92d20":"#1264aa");ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(17,0);ctx.lineTo(0,22);ctx.lineTo(-17,0);ctx.closePath();ctx.fill();ctx.restore()}
-function drawSwitch(s,index){const c=index===0?"#ff9866":"#64dcff";rounded(s.x-23,s.y-12,46,12,5,s.pressed?c:"#394b4b",s.pressed?"#fff":"#8c9c86");if(s.pressed)glow(s.x,s.y,38,c+"77")}
-function drawCharacter(p,index,t){
- const fire=index===0,main=fire?"#ff7048":"#42cfff",light=fire?"#fff0c0":"#e4fbff",dark=fire?"#a9342a":"#126a9d";
- const x=p.x,y=p.y,phase=t*.008+(p.x*.025),bob=p.on?Math.sin(phase)*1.8:0,walk=Math.sin(phase*2.2)*(Math.abs(p.vx)>8?4:0);
- glow(x+21,y+34,fire?68:72,fire?"#ff6b3d55":"#39cfff55");
- ctx.save();ctx.translate(x+21,y+31+bob);
- for(let n=0;n<5;n++){const a=phase+n*Math.PI*2/5,rr=27+Math.sin(phase*1.7+n)*4;ctx.globalAlpha=.45+.25*Math.sin(phase+n);ctx.fillStyle=light;ctx.beginPath();ctx.arc(Math.cos(a)*rr,Math.sin(a)*rr,2.2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
- if(fire){const flame=ctx.createLinearGradient(0,-48,0,20);flame.addColorStop(0,"#fff5bd");flame.addColorStop(.38,"#ff9a48");flame.addColorStop(1,"#e53d32");ctx.fillStyle=flame;ctx.beginPath();ctx.moveTo(-17,16);ctx.bezierCurveTo(-34,-7,-14,-23,-10,-43);ctx.bezierCurveTo(-2,-31,1,-47,6,-54);ctx.bezierCurveTo(10,-32,29,-22,20,7);ctx.quadraticCurveTo(17,18,0,20);ctx.closePath();ctx.fill();ctx.globalAlpha=.45;ctx.fillStyle="#ffe2a0";ctx.beginPath();ctx.ellipse(0,2,11,22,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
- else{const aura=ctx.createRadialGradient(0,0,5,0,0,40);aura.addColorStop(0,"#dffcff99");aura.addColorStop(.65,"#4bd7ff45");aura.addColorStop(1,"#4bd7ff00");ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(0,0,34,43,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#b6f5ff99";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,27,phase,phase+Math.PI*1.5);ctx.stroke()}
- ctx.lineCap="round";ctx.strokeStyle=dark;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-8,23);ctx.lineTo(-10+walk,38);ctx.moveTo(8,23);ctx.lineTo(10-walk,38);ctx.stroke();
- ctx.fillStyle=fire?"#542b2b":"#103d65";ctx.beginPath();ctx.ellipse(-11+walk,39,8,4,0,0,Math.PI*2);ctx.ellipse(11-walk,39,8,4,0,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle=light;ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-12,-1);ctx.quadraticCurveTo(-22,8,-21+walk,17);ctx.moveTo(12,-1);ctx.quadraticCurveTo(22,8,21-walk,17);ctx.stroke();
- const body=ctx.createLinearGradient(-17,-5,17,29);body.addColorStop(0,light);body.addColorStop(.3,main);body.addColorStop(1,dark);ctx.fillStyle=body;ctx.beginPath();ctx.roundRect(-14,-5,28,34,11);ctx.fill();
- ctx.strokeStyle="#ffffff75";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-7,0);ctx.quadraticCurveTo(-3,10,-7,22);ctx.stroke();
- const head=ctx.createRadialGradient(-6,-27,2,0,-18,23);head.addColorStop(0,"#ffffff");head.addColorStop(.35,light);head.addColorStop(1,main);ctx.shadowColor=main;ctx.shadowBlur=18;ctx.fillStyle=head;ctx.beginPath();ctx.arc(0,-19,18,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
- ctx.fillStyle="#18313d";ctx.beginPath();ctx.ellipse(-6,-20,2.6,3.6,0,0,Math.PI*2);ctx.ellipse(6,-20,2.6,3.6,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-6.8,-21,1,0,Math.PI*2);ctx.arc(5.2,-21,1,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle="#24404a";ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,-13,5,.15,Math.PI-.15);ctx.stroke();
- if(fire){ctx.fillStyle="#ffb14e";ctx.beginPath();ctx.moveTo(-11,-32);ctx.quadraticCurveTo(-17,-48,-5,-51);ctx.quadraticCurveTo(-6,-40,2,-47);ctx.quadraticCurveTo(13,-39,9,-31);ctx.closePath();ctx.fill();ctx.fillStyle="#fff0a8";ctx.beginPath();ctx.moveTo(-4,-35);ctx.quadraticCurveTo(-4,-45,2,-45);ctx.quadraticCurveTo(8,-38,4,-34);ctx.fill()}
- else{ctx.fillStyle="#76e7ff";ctx.beginPath();ctx.moveTo(0,-48);ctx.bezierCurveTo(-18,-30,-12,-26,0,-29);ctx.bezierCurveTo(13,-26,18,-36,0,-48);ctx.fill();ctx.strokeStyle="#e7ffff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,-36);ctx.quadraticCurveTo(0,-41,8,-36);ctx.stroke()}
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function glow(x,y,r,c){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"#00000000");ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+function background(t){
+ const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#111c3b");grad.addColorStop(.48,"#1b3150");grad.addColorStop(1,"#101b2d");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ glow(250,150,360,"#ff8d5a22");glow(1030,160,420,"#4bd9ff20");
+ for(let i=0;i<18;i++){const x=(i*97+Math.sin(t*.0002+i)*15)%W;ctx.fillStyle=i%2?"#91b9d522":"#ffd58c22";ctx.beginPath();ctx.arc(x,(i*61+t*.012*(i%3+1))%580,1.5+i%3,0,Math.PI*2);ctx.fill()}
+ // stylized monumental arches
+ for(let i=0;i<6;i++){const x=i*250-70;ctx.fillStyle="#263653";ctx.fillRect(x,205,96,420);ctx.fillStyle="#405675";ctx.fillRect(x-13,194,122,17);ctx.fillStyle="#17263d";ctx.beginPath();ctx.arc(x+48,205,48,Math.PI,0);ctx.fill();ctx.fillRect(x+8,205,80,220);ctx.strokeStyle="#7b92ac55";ctx.lineWidth=3;ctx.strokeRect(x+13,250,70,300);for(let y=270;y<560;y+=55){ctx.fillStyle="#9eb5c522";ctx.fillRect(x+22,y,52,3)}}
+ // glowing runic columns
+ for(let i=0;i<7;i++){const x=i*205+15;rounded(x,300,15,310,5,"#61728a","#9fb4c7");rounded(x-8,290,31,13,4,"#9aaec0");ctx.fillStyle="#6bdfff88";ctx.fillRect(x+5,340,4,140);glow(x+7,410,25,"#55d9ff20")}
+}
+function drawWorld(t){
+ background(t);
+ // platforms
+ for(const pl of world.plats){const gr=ctx.createLinearGradient(0,pl.y,0,pl.y+pl.h);gr.addColorStop(0,"#b8c6d8");gr.addColorStop(.16,"#667f9e");gr.addColorStop(1,"#263952");rounded(pl.x,pl.y,pl.w,pl.h,7,gr,"#d5e1ef");ctx.fillStyle="#e6c88e";ctx.fillRect(pl.x+5,pl.y+3,pl.w-10,3);for(let x=pl.x+20;x<pl.x+pl.w-10;x+=42){ctx.fillStyle="#172b43";ctx.fillRect(x,pl.y+10,18,3)}}
+ // pools
+ for(const h of world.hazards){const fire=h.type===0;const c=fire?"#ff713f":"#35c9ff";const g=ctx.createLinearGradient(0,h.y,0,h.y+h.h);g.addColorStop(0,fire?"#ffb34e":"#a3f6ff");g.addColorStop(.3,c);g.addColorStop(1,fire?"#871f36":"#145a9b");ctx.fillStyle=g;ctx.fillRect(h.x,h.y,h.w,h.h);glow(h.x+h.w/2,h.y+5,65,c+"66");for(let x=h.x+8;x<h.x+h.w-5;x+=22){ctx.fillStyle="#ffffff99";ctx.beginPath();ctx.ellipse(x,h.y+5+Math.sin(t*.006+x)*3,8,2,0,0,Math.PI*2);ctx.fill()}}
+ // gems
+ for(const g of world.gems){if(g.taken)continue;const c=g.type===0?"#ff9a66":"#69e6ff";glow(g.x,g.y,45,c+"66");ctx.save();ctx.translate(g.x,g.y+Math.sin(t*.004+g.phase)*5);ctx.rotate(Math.PI/4);const gg=ctx.createLinearGradient(-13,-16,13,16);gg.addColorStop(0,"#fff");gg.addColorStop(.35,c);gg.addColorStop(1,g.type===0?"#b33b38":"#1469a7");ctx.fillStyle=gg;ctx.shadowColor=c;ctx.shadowBlur=18;ctx.fillRect(-12,-12,24,24);ctx.restore()}
+ // exit portal
+ const open=world.gems.every(g=>g.taken);glow(1200,560,open?110:55,open?"#ffe18b77":"#6b7b9955");ctx.strokeStyle=open?"#ffe4a0":"#657b9a";ctx.lineWidth=9;ctx.beginPath();ctx.ellipse(1200,566,30,54,0,Math.PI,Math.PI*2);ctx.stroke();ctx.fillStyle=open?"#ffe5a0":"#8396b1";ctx.font="800 13px Outfit";ctx.textAlign="center";ctx.fillText(open?"ÇIKIŞ AÇIK":"KİLİTLİ",1200,635);
+ world.players.forEach((p,i)=>drawCharacter(p,i,t));
+}
+function drawCharacter(p,i,t){
+ const fire=i===0,c=fire?"#ff774e":"#55d9ff",dark=fire?"#b93b35":"#176d9f",x=p.x+p.w/2,y=p.y+p.h/2;
+ glow(x,y,75,fire?"#ff714b55":"#4ddaff55");
+ ctx.save();ctx.translate(x,y);if(p.face<0)ctx.scale(-1,1);
+ // soft aura ring
+ ctx.strokeStyle=fire?"#ffb37b88":"#a1f1ff88";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,25,33,0,t*.0007,t*.0007+Math.PI*1.6);ctx.stroke();
+ // legs
+ const step=p.ground?Math.sin(t*.014+p.x*.04)*4:0;ctx.strokeStyle=dark;ctx.lineWidth=8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-8,15);ctx.lineTo(-9+step,25);ctx.moveTo(8,15);ctx.lineTo(9-step,25);ctx.stroke();
+ // body
+ const body=ctx.createLinearGradient(-13,-8,13,20);body.addColorStop(0,"#fff");body.addColorStop(.24,c);body.addColorStop(1,dark);rounded(-13,-9,26,29,10,body,"#ffffff99");
+ // head
+ const head=ctx.createRadialGradient(-6,-24,2,0,-18,18);head.addColorStop(0,"#fff");head.addColorStop(.45,fire?"#ffc49c":"#c4f8ff");head.addColorStop(1,c);ctx.fillStyle=head;ctx.shadowColor=c;ctx.shadowBlur=16;ctx.beginPath();ctx.arc(0,-19,16,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle="#17273c";ctx.beginPath();ctx.arc(-5,-20,2.2,0,Math.PI*2);ctx.arc(5,-20,2.2,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#24374a";ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,-13,4,.2,Math.PI-.2);ctx.stroke();
+ if(fire){ctx.fillStyle="#ffb45e";ctx.beginPath();ctx.moveTo(-11,-29);ctx.quadraticCurveTo(-18,-48,-4,-49);ctx.quadraticCurveTo(-5,-39,5,-46);ctx.quadraticCurveTo(17,-38,10,-28);ctx.closePath();ctx.fill()}
+ else{ctx.fillStyle="#85ecff";ctx.beginPath();ctx.moveTo(0,-49);ctx.bezierCurveTo(-18,-31,-12,-27,0,-30);ctx.bezierCurveTo(12,-27,18,-37,0,-49);ctx.fill()}
  ctx.restore();
- if(index===role){ctx.save();ctx.strokeStyle="#ffffffb8";ctx.setLineDash([5,5]);ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-7,y-13,56,82,16);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#ffffff";ctx.font="800 11px Outfit";ctx.textAlign="center";ctx.fillText("KONTROL",x+21,y-19);ctx.restore()}
+ if(i===active){ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(p.x-7,p.y-8,p.w+14,p.h+16);ctx.setLineDash([])}
 }
-function draw(t){
- drawBackground(t);drawPlatforms();drawGates();
- if(world){
-  world.gems.forEach(g=>drawGem(g,t));world.switches.forEach(drawSwitch);world.players.forEach((p,i)=>drawCharacter(p,i,t));
-  if(world.gateOpen){glow(1190,340,100,"#ffd77a55");ctx.fillStyle="#f5d17d";ctx.font="900 17px Outfit";ctx.textAlign="center";ctx.fillText("ÇIKIŞ",1190,330)}
-  ctx.save();ctx.fillStyle="#06131dcc";ctx.strokeStyle="#ffffff30";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(520,16,240,42,15);ctx.fill();ctx.stroke();ctx.fillStyle="#ffe0a0";ctx.font="800 17px Outfit";ctx.textAlign="center";ctx.fillText("BÖLÜM "+String(level).padStart(2,"0")+" / "+LEVEL_COUNT,640,43);ctx.restore();
- }else{ctx.fillStyle="#fff";ctx.font="800 28px Outfit";ctx.textAlign="center";ctx.fillText("ODANIN KURULMASI BEKLENİYOR",640,370)}
-}
-function showResult(){$("result").style.display="grid";$("again").textContent=level>=LEVEL_COUNT?"TÜM BÖLÜMLER TAMAMLANDI":"SONRAKİ BÖLÜM →";$("again").disabled=level>=LEVEL_COUNT;say("Bölüm "+level+" tamamlandı!")}
-
+function loop(now){if(!playing||paused)return;const dt=Math.min(.032,(now-last)/1000||0);last=now;update(dt);drawWorld(now);raf=requestAnimationFrame(loop)}
+// static scene while menu is open
+world=makeLevel(1);drawWorld(0);
 })();
 </script>
-</body></html>
+</body>
+</html>
