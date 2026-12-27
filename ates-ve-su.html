@@ -78,19 +78,19 @@ const keys={left:false,right:false,jump:false},jumpBuffer=[0,0];
 let world=null;
 const ONLINE_SUPABASE_URL="https://gwepgtvwximzflqsljbw.supabase.co";
 const ONLINE_SUPABASE_KEY="sb_publishable_RSfh6Og2toK3cyfDPCcSww_Wjq2F_7A";
-let onlineClient=null,onlineChannel=null,onlineMode=false,onlineRole=-1,onlineRoom="",onlinePeerReady=false,onlineLastSend=0,onlineStarting=false;
+let onlineClient=null,onlineChannel=null,onlineMode=false,onlineRole=-1,onlineRoom="",onlinePeerReady=false,onlineLastSend=0,onlineStarting=false,onlineReadyTimer=null;
 function onlineStatus(message){const el=$("onlineStatus");if(el)el.textContent=message}
 function setOnlineUI(on){$("onlineBadge").style.display=on?"block":"none";$("onlinePanel").style.display=on?"none":"block"}
 function makeRoomCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
 function ensureOnlineClient(){if(!window.supabase?.createClient)throw new Error("Online bağlantı kütüphanesi yüklenemedi.");if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_SUPABASE_URL,ONLINE_SUPABASE_KEY,{realtime:{params:{eventsPerSecond:30}}});return onlineClient}
 function sendOnline(type,payload={}){if(!onlineChannel||!onlineMode)return;onlineChannel.send({type:"broadcast",event:type,payload:{...payload,from:onlineRole}}).catch(()=>{})}
-async function disconnectOnline(){try{if(onlineChannel&&onlineClient)await onlineClient.removeChannel(onlineChannel)}catch{}onlineChannel=null;onlineMode=false;onlineRole=-1;onlineRoom="";onlinePeerReady=false;onlineStarting=false;setOnlineUI(false)}
+async function disconnectOnline(){if(onlineReadyTimer){clearInterval(onlineReadyTimer);onlineReadyTimer=null}try{if(onlineChannel&&onlineClient)await onlineClient.removeChannel(onlineChannel)}catch{}onlineChannel=null;onlineMode=false;onlineRole=-1;onlineRoom="";onlinePeerReady=false;onlineStarting=false;setOnlineUI(false)}
 async function connectOnline(code,role){
  await disconnectOnline();
  onlineMode=true;onlineRole=role;onlineRoom=code;onlineStatus("Bağlanılıyor…");
  const client=ensureOnlineClient();
  onlineChannel=client.channel("pt-fire-water-"+code,{config:{broadcast:{self:false}}});
- onlineChannel.on("broadcast",{event:"peer-ready"},({payload})=>{if(payload.from!==onlineRole){onlinePeerReady=true;onlineStatus("Arkadaşın bağlandı! İkiniz de hazırsınız.");if(onlineRole===0)$("onlineStartBtn").style.display="block"}});
+ onlineChannel.on("broadcast",{event:"peer-ready"},({payload})=>{if(payload.from!==onlineRole){onlinePeerReady=true;onlineStatus("Arkadaşın bağlandı! Ev sahibi oyunu başlatabilir.");if(onlineRole===0)$("onlineStartBtn").style.display="block"}});
  onlineChannel.on("broadcast",{event:"start"},({payload})=>{if(payload.from!==onlineRole&&payload.level){onlineStarting=true;launchLevel(payload.level);setOnlineUI(true);onlineStatus("Oyundasınız! Sen "+(onlineRole===0?"Ateş":"Su")+" karakterini yönetiyorsun.")}});
  onlineChannel.on("broadcast",{event:"state"},({payload})=>{if(payload.from===onlineRole||!world)return;const p=world.players[1-onlineRole];if(payload.x!=null){p.x=payload.x;p.y=payload.y;p.vx=payload.vx||0;p.vy=payload.vy||0;p.face=payload.face||1}if(payload.lives!=null){lives=Math.min(lives,payload.lives);updateHud();if(lives<=0){playing=false;cancelAnimationFrame(raf);$("result").style.display="grid";$("resultText").textContent="Takımın hakları bitti. Yeniden deneyebilirsiniz.";$("nextBtn").textContent="TEKRAR DENE"}}});
  onlineChannel.on("broadcast",{event:"gem"},({payload})=>{if(payload.from!==onlineRole&&world?.gems[payload.index]){world.gems[payload.index].taken=true;updateHud()}});
@@ -102,9 +102,9 @@ async function connectOnline(code,role){
  sendOnline("peer-ready",{room:code});
  if(role===0)$("onlineStartBtn").style.display="none";
 }
-async function createOnlineRoom(){try{const code=makeRoomCode();$("roomCode").value=code;await connectOnline(code,0)}catch(e){onlineStatus(e.message||"Oda oluşturulamadı.")}}
-async function joinOnlineRoom(){try{const code=$("roomCode").value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code)){onlineStatus("5 karakterli oda kodunu gir.");return}await connectOnline(code,1)}catch(e){onlineStatus(e.message||"Odaya katılınamadı.")}}
-function startOnlineGame(){if(!onlineMode||onlineRole!==0||!onlinePeerReady)return;onlineStarting=true;sendOnline("start",{level:1});launchLevel(1);setOnlineUI(true);onlineStatus("Oyun başladı! Sen Ateş karakterini yönetiyorsun.")}
+async function createOnlineRoom(){try{$("createRoomBtn").disabled=true;const code=makeRoomCode();$("roomCode").value=code;await connectOnline(code,0)}catch(e){await disconnectOnline();onlineStatus(e.message||"Oda oluşturulamadı.")}finally{$("createRoomBtn").disabled=false}}
+async function joinOnlineRoom(){try{$("joinRoomBtn").disabled=true;const code=$("roomCode").value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code)){onlineStatus("5 karakterli oda kodunu gir.");return}await connectOnline(code,1)}catch(e){await disconnectOnline();onlineStatus(e.message||"Odaya katılınamadı.")}finally{$("joinRoomBtn").disabled=false}}
+function startOnlineGame(){if(!onlineMode||onlineRole!==0)return;if(!onlinePeerReady){onlineStatus("Arkadaşın henüz odaya bağlanmadı. Oda kodunu paylaş ve bekle.");return}onlineStarting=true;sendOnline("start",{level:1});launchLevel(1);setOnlineUI(true);onlineStatus("Oyun başladı! Sen Ateş karakterini yönetiyorsun.")}
 function broadcastOnlineState(now){if(!onlineMode||!world||now-onlineLastSend<65)return;onlineLastSend=now;const p=world.players[onlineRole];sendOnline("state",{x:p.x,y:p.y,vx:p.vx,vy:p.vy,face:p.face,lives})}
 
 let musicEnabled=true,musicCtx=null,musicMaster=null,musicTimer=null,musicStep=0;
