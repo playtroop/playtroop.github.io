@@ -180,7 +180,10 @@ document.querySelectorAll("#mobileControls [data-key]").forEach(btn=>{
 });
 $("switchBtn").addEventListener("click",switchPlayer);
 $("musicBtn").addEventListener("click",()=>{musicEnabled=!musicEnabled;if(musicEnabled)startMusic();else stopMusic();$("musicBtn").textContent=musicEnabled?"♫ MÜZİK AÇIK":"♫ MÜZİK KAPALI";});
-const startButton=$("startBtn");
+$("createRoomBtn").addEventListener("click",createOnlineRoom);
+ $("joinRoomBtn").addEventListener("click",joinOnlineRoom);
+ $("onlineStartBtn").addEventListener("click",startOnlineGame);
+ const startButton=$("startBtn");
  startButton.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();startGame()});
  startButton.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse"){e.preventDefault();e.stopPropagation();startGame()}});
  startButton.style.pointerEvents="auto";
@@ -225,7 +228,8 @@ function update(dt){
   if(g.taken||g.type!==active)continue;
   if(Math.hypot(p.x+p.w/2-g.x,p.y+p.h/2-g.y)<37){g.taken=true;if(onlineMode)sendOnline("gem",{index:world.gems.indexOf(g)});toast("Kristal toplandı!");updateHud()}
  }
- if(onlineMode)broadcastOnlineState(performance.now());\n const all=world.gems.every(g=>g.taken);
+ if(onlineMode)broadcastOnlineState(performance.now());
+ const all=world.gems.every(g=>g.taken);
  if(all&&world.players.every(q=>q.x+q.w>world.exit.x&&q.y+q.h>world.exit.y-15)){
   playing=false;$("result").style.display="grid";$("resultText").textContent="İki karakter de çıkışa ulaştı. Bir sonraki tapınak daha zorlu!";$("nextBtn").textContent="SONRAKİ BÖLÜM →";
   $("nextBtn").onclick=()=>{if(onlineMode){sendOnline("level",{level:level+1});onlineStarting=true}advanceLevel()};
