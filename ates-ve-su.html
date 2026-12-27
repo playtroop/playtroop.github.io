@@ -87,22 +87,27 @@ function makeLevel(n){
  const gems=src.gems.map((g,i)=>({x:g[0],y:g[1],type:g[2],taken:false,phase:i*1.7}));
  return {players:[{element:0,x:70,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1},{element:1,x:125,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1}],plats,hazards,gems,exit:{x:1175,y:515,w:55,h:105},tick:0};
 }
+function launchLevel(n){
+ level=n;lives=3;active=0;world=makeLevel(level);playing=true;paused=false;elapsed=0;
+ keys.left=keys.right=keys.jump=false;jumpBuffer[0]=jumpBuffer[1]=0;
+ $("menu").style.display="none";$("result").style.display="none";$("pause").style.display="none";
+ $("nextBtn").textContent="SONRAKİ BÖLÜM →";
+ updateHud();last=performance.now();cancelAnimationFrame(raf);
+ drawWorld(last);raf=requestAnimationFrame(loop);
+ try{startMusic()}catch(audioError){console.warn("Müzik başlatılamadı:",audioError)}
+}
 function startGame(){
  try{
   if(playing)return;
-  level=1;lives=3;active=0;world=makeLevel(level);playing=true;paused=false;elapsed=0;
-  keys.left=keys.right=keys.jump=false;jumpBuffer[0]=jumpBuffer[1]=0;
-  $("menu").style.display="none";$("result").style.display="none";$("pause").style.display="none";
-  updateHud();last=performance.now();cancelAnimationFrame(raf);
-  drawWorld(last);
-  raf=requestAnimationFrame(loop);
-  try{startMusic()}catch(audioError){console.warn("Müzik başlatılamadı:",audioError)}
+  launchLevel(1);
  }catch(error){
   playing=false;$("menu").style.display="grid";
   toast("Oyun başlatılamadı. Sayfayı yenileyip tekrar dene.");
   console.error("Ateş ve Su başlatma hatası:",error);
  }
 }
+function advanceLevel(){launchLevel(level+1)}
+function retryLevel(){launchLevel(level)}
 function updateHud(){
  $("levelNo").textContent=String(level).padStart(2,"0");
  $("lives").textContent=String(lives);
@@ -139,10 +144,10 @@ const startButton=$("startBtn");
  startButton.style.pointerEvents="auto";
 $("howBtn").onclick=()=>toast("Her karakter yalnızca kendi rengindeki havuzdan geçebilir. İki karakterin kristallerini topla ve ikisini de çıkışa götür.");
 $("resumeBtn").onclick=()=>{paused=false;$("pause").style.display="none";if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(musicEnabled?.24:0,musicCtx.currentTime,.2);last=performance.now();raf=requestAnimationFrame(loop)};
-$("nextBtn").onclick=()=>{level++;lives=3;active=0;world=makeLevel(level);$("result").style.display="none";updateHud();last=performance.now();raf=requestAnimationFrame(loop)};
+$("nextBtn").onclick=()=>{if(lives<=0)retryLevel();else advanceLevel()};
 $("menuBtn").onclick=()=>{playing=false;$("result").style.display="none";$("menu").style.display="grid"};
 function respawn(p){p.x=p===world.players[0]?70:125;p.y=558;p.vx=0;p.vy=0;p.ground=false}
-function hurt(p){lives--;respawn(p);updateHud();toast("Dikkat! Tehlikeli sıvıya değdin.");if(lives<=0){playing=false;$("result").style.display="grid";$("resultText").textContent="Hakların bitti. Yeniden deneyebilirsin.";$("nextBtn").textContent="TEKRAR DENE";$("nextBtn").onclick=()=>{lives=3;world=makeLevel(level);active=0;playing=true;$("result").style.display="none";updateHud();last=performance.now();raf=requestAnimationFrame(loop)}}}
+function hurt(p){lives--;respawn(p);updateHud();toast("Dikkat! Tehlikeli sıvıya değdin.");if(lives<=0){playing=false;cancelAnimationFrame(raf);$("result").style.display="grid";$("resultText").textContent="Hakların bitti. Yeniden deneyebilirsin.";$("nextBtn").textContent="TEKRAR DENE"}}
 function update(dt){
  if(!playing||paused)return;
  elapsed+=dt;world.tick++;
@@ -181,7 +186,7 @@ function update(dt){
  const all=world.gems.every(g=>g.taken);
  if(all&&world.players.every(q=>q.x+q.w>world.exit.x&&q.y+q.h>world.exit.y-15)){
   playing=false;$("result").style.display="grid";$("resultText").textContent="İki karakter de çıkışa ulaştı. Bir sonraki tapınak daha zorlu!";$("nextBtn").textContent="SONRAKİ BÖLÜM →";
-  $("nextBtn").onclick=()=>{level++;lives=3;active=0;world=makeLevel(level);$("result").style.display="none";updateHud();last=performance.now();raf=requestAnimationFrame(loop)};
+  $("nextBtn").onclick=()=>advanceLevel();
  }
 }
 function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
