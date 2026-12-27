@@ -45,7 +45,6 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <canvas id="game" width="1280" height="720" aria-label="Ateş ve Su oyun alanı"></canvas>
 <div class="top"><div class="brand">PLAY<b>TROOP</b> <span style="color:#8faeb7">/ LOST TEMPLE</span></div><div class="status"><div class="pill" id="roomCodeBadge" style="display:none;cursor:pointer" title="Oda kodunu kopyala">ODA <span id="roomCodeText">-----</span> ⧉</div><div class="pill">BÖLÜM <span id="level">01</span></div><div class="pill" id="connection">● ÇEVRİMDIŞI</div></div></div>
 <a id="exit" href="../">← PlayTroop</a>
-<div id="rotateHint"><div class="inner"><div class="phone">↻</div>OYUN YATAY MODDA OYNANIR<br><small style="display:block;margin-top:10px;color:#a9c0c8;font-weight:500;letter-spacing:0">Telefonunu yatay çevir.</small></div></div>
 <div id="hud"><div class="playerTag"><i class="orb fire"></i><span id="fireName">ATEŞ · Oyuncu 1</span></div><div class="playerTag"><i class="orb water"></i><span id="waterName">SU · Oyuncu 2</span></div></div>
 <div id="mobileControls"><div class="pad"><button class="ctrl" data-key="left">‹</button><button class="ctrl" data-key="right">›</button></div><div class="pad"><button class="ctrl" data-key="jump">↑</button></div></div>
 <div id="toast"></div>
@@ -219,10 +218,6 @@ function draw(t){
 }
 function showResult(){$("result").style.display="grid";$("again").textContent=level>=LEVEL_COUNT?"TÜM BÖLÜMLER TAMAMLANDI":"SONRAKİ BÖLÜM →";$("again").disabled=level>=LEVEL_COUNT;say("Bölüm "+level+" tamamlandı!")}
 
-// Portrait devices get a landscape game surface; the browser orientation lock is attempted on start.
-const rotateHint=$("rotateHint");
-function syncOrientationHint(){rotateHint.style.display=(window.matchMedia("(orientation:portrait) and (max-width:900px)").matches&& !document.fullscreenElement)?"grid":"none"}
-window.addEventListener("resize",syncOrientationHint);document.addEventListener("fullscreenchange",syncOrientationHint);syncOrientationHint();
 })();
 </script>
 </body></html>
