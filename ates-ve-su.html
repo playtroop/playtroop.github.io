@@ -38,6 +38,17 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #rotateHint{display:none;position:fixed;inset:0;z-index:20;place-items:center;background:#06131bf2;color:#fff;text-align:center;padding:24px;font-weight:800;letter-spacing:1px}
 #rotateHint .inner{max-width:300px}
 #rotateHint .phone{font-size:54px;margin-bottom:12px;color:#ffd17a}
+
+/* Touch controls must remain visible on phones in BOTH portrait-rotated and native landscape layouts. */
+@media (pointer:coarse){
+ #mobileControls{display:flex!important;visibility:visible!important;opacity:1!important;position:absolute;left:0;right:0;bottom:max(5%,env(safe-area-inset-bottom));z-index:12;justify-content:space-between;align-items:flex-end;padding-left:max(4%,env(safe-area-inset-left));padding-right:max(4%,env(safe-area-inset-right));pointer-events:none}
+ #mobileControls .pad{display:flex;gap:clamp(8px,1.5vw,14px);pointer-events:auto}
+ #mobileControls .ctrl{display:grid;place-items:center;width:clamp(52px,7.5vw,76px);height:clamp(52px,7.5vw,76px);font-size:clamp(23px,3vw,32px);border:2px solid #ffffff75;background:linear-gradient(145deg,#183746eF,#071722eF);box-shadow:0 5px 22px #0009,inset 0 1px 0 #ffffff35;touch-action:none;-webkit-tap-highlight-color:transparent}
+ #mobileControls .ctrl:active,#mobileControls .ctrl.active{background:#ff9b64cc;border-color:#fff;transform:scale(.94)}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ #mobileControls{bottom:max(3%,env(safe-area-inset-bottom));padding-left:max(3%,env(safe-area-inset-left));padding-right:max(3%,env(safe-area-inset-right))}
+}
 </style>
 </head>
 <body>
