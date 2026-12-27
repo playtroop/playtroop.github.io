@@ -78,7 +78,7 @@ function baseLevel(n=1){
  for(let i=0;i<6;i++){
   const x=55+i*195;
   const wave=[0,1,2,1,0,2][(i+pattern)%6];
-  const y=540-wave*(65+Math.min(12,level))*1;
+  const stepHeight=50+Math.min(4,Math.floor((level-1)/5));const y=540-wave*stepHeight;
   platforms.push({x,y,w:width,h:22});
  }
  const pools=[];
@@ -99,7 +99,7 @@ async function connect(code,isHost){
  roomCode=code;host=isHost;joined=false;role=isHost?0:1;$("roomCodeText").textContent=code;$("roomCodeBadge").style.display="block";
  channel=supa.channel("firewater-"+code,{config:{broadcast:{self:false},presence:{key:playerId}}});
  channel.on("presence",{event:"sync"},()=>{const state=channel.presenceState();const ids=Object.keys(state);players={};ids.forEach((id,i)=>{const p=state[id]?.[0]||{};players[id]={id,name:p.name||"Oyuncu",role:p.role??i}});const others=ids.filter(id=>id!==playerId);if(host&&others.length){const other=players[others[0]];if(other)other.role=1}updateNames();if(ids.length>=2){setNote("İki oyuncu bağlandı. Macera başlıyor!");if(host&&!world){world=baseLevel(level);send("start",{world,roomCode,level})}}else setNote("Oda hazır. Arkadaşını bekliyoruz… Kod: "+roomCode)});
- channel.on("broadcast",{event:"start"},({payload})=>{if(!host&&payload?.world){world=payload.world;level=payload.level||payload.world.level||1;role=1;beginGame()}});
+ channel.on("broadcast",{event:"start"},({payload})=>{if(!host&&payload?.world){world=payload.world;level=payload.level||payload.world.level||1;$("level").textContent=String(level).padStart(2,"0");role=1;beginGame()}});
  channel.on("broadcast",{event:"input"},({payload})=>{if(host&&payload?.id!==playerId)Object.assign(remoteInput,payload.input||{})});
  channel.on("broadcast",{event:"state"},({payload})=>{if(!host&&payload?.world)world=payload.world});
  channel.on("broadcast",{event:"finish"},()=>showResult());
