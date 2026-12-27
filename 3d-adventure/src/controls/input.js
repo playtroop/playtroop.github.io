@@ -1,10 +1,10 @@
 export function createInput(canvas){
  const state={joyForward:0,joyStrafe:0,keyboardForward:0,keyboardStrafe:0,jump:false,lookX:0,lookY:0};
- const down=new Set();let joyId=null,lookId=null;
+ const down=new Set();let joyId=null,lookId=null;let lastX=0,lastY=0;
  const isTouch=matchMedia('(hover:none)').matches||navigator.maxTouchPoints>0;
  window.addEventListener('keydown',e=>{down.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
  window.addEventListener('keyup',e=>down.delete(e.code));
- const joy=document.querySelector('#joystick'),stick=document.querySelector('#stick'),look=document.querySelector('#lookArea');
+ const joy=document.querySelector('#joystick'),stick=document.querySelector('#stick'),look=document.querySelector('#lookArea');\n if(!isTouch){canvas.addEventListener('click',()=>{if(document.pointerLockElement!==canvas)canvas.requestPointerLock?.()});document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){state.lookX+=e.movementX*.0025;state.lookY+=e.movementY*.002;}})}
  if(joy){
   joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e)});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
@@ -16,5 +16,5 @@ export function createInput(canvas){
  const jump=document.querySelector('#jump');
  jump.addEventListener('pointerdown',e=>{e.preventDefault();try{jump.setPointerCapture(e.pointerId)}catch{}state.jump=true});
  const release=()=>state.jump=false;jump.addEventListener('pointerup',release);jump.addEventListener('pointercancel',release);jump.addEventListener('lostpointercapture',release);
- return {isTouch,update(){state.keyboardForward=(down.has('KeyW')||down.has('ArrowUp')?1:0)-(down.has('KeyS')||down.has('ArrowDown')?1:0);state.keyboardStrafe=(down.has('KeyD')||down.has('ArrowRight')?1:0)-(down.has('KeyA')||down.has('ArrowLeft')?1:0);},get forward(){return Math.max(-1,Math.min(1,state.joyForward+state.keyboardForward))},get strafe(){return Math.max(-1,Math.min(1,state.joyStrafe+state.keyboardStrafe))},get jump(){return state.jump||down.has('Space')},consumeLook(){const v=[state.lookX,state.lookY];state.lookX=state.lookY=0;return v;}};
+ return {isTouch,activate(){if(!isTouch)canvas.requestPointerLock?.()},update(){state.keyboardForward=(down.has('KeyW')||down.has('ArrowUp')?1:0)-(down.has('KeyS')||down.has('ArrowDown')?1:0);state.keyboardStrafe=(down.has('KeyD')||down.has('ArrowRight')?1:0)-(down.has('KeyA')||down.has('ArrowLeft')?1:0);},get forward(){return Math.max(-1,Math.min(1,state.joyForward+state.keyboardForward))},get strafe(){return Math.max(-1,Math.min(1,state.joyStrafe+state.keyboardStrafe))},get jump(){return state.jump||down.has('Space')},consumeLook(){const v=[state.lookX,state.lookY];state.lookX=state.lookY=0;return v;}};
 }
