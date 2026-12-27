@@ -13,7 +13,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070c16;color:#f7fbff;font-family:Outfit,system-ui,sans-serif;touch-action:none}
 body{display:grid;place-items:center}
-#gameShell{position:relative;width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);overflow:hidden;background:#0b1425;box-shadow:0 20px 90px #000b}
+#gameShell{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:#0b1425;box-shadow:none;max-width:none;max-height:none}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .topbar{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(9px,1.5vw,18px);pointer-events:none}
 .brand{font-size:clamp(10px,1.3vw,15px);font-weight:900;letter-spacing:2px;text-shadow:0 2px 12px #000}.brand b{color:#ff9b61}
@@ -104,8 +104,8 @@ async function connectOnline(code,role){
  onlineReadyTimer=setInterval(()=>{if(onlineMode&&onlineChannel)sendOnline("peer-ready",{room:code})},1200);
  if(role===0)$("onlineStartBtn").style.display="none";
 }
-async function createOnlineRoom(){try{$("createRoomBtn").disabled=true;const code=makeRoomCode();$("roomCode").value=code;await connectOnline(code,0)}catch(e){await disconnectOnline();onlineStatus(e.message||"Oda oluşturulamadı.")}finally{$("createRoomBtn").disabled=false}}
-async function joinOnlineRoom(){try{$("joinRoomBtn").disabled=true;const code=$("roomCode").value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code)){onlineStatus("5 karakterli oda kodunu gir.");return}await connectOnline(code,1)}catch(e){await disconnectOnline();onlineStatus(e.message||"Odaya katılınamadı.")}finally{$("joinRoomBtn").disabled=false}}
+async function createOnlineRoom(){enterImmersive();try{$("createRoomBtn").disabled=true;const code=makeRoomCode();$("roomCode").value=code;await connectOnline(code,0)}catch(e){await disconnectOnline();onlineStatus(e.message||"Oda oluşturulamadı.")}finally{$("createRoomBtn").disabled=false}}
+async function joinOnlineRoom(){enterImmersive();try{$("joinRoomBtn").disabled=true;const code=$("roomCode").value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code)){onlineStatus("5 karakterli oda kodunu gir.");return}await connectOnline(code,1)}catch(e){await disconnectOnline();onlineStatus(e.message||"Odaya katılınamadı.")}finally{$("joinRoomBtn").disabled=false}}
 function startOnlineGame(){if(!onlineMode||onlineRole!==0)return;if(!onlinePeerReady){onlineStatus("Arkadaşın henüz odaya bağlanmadı. Oda kodunu paylaş ve bekle.");return}onlineStarting=true;sendOnline("start",{level:1});launchLevel(1);setOnlineUI(true);onlineStatus("Oyun başladı! Sen Ateş karakterini yönetiyorsun.")}
 function broadcastOnlineState(now){if(!onlineMode||!world||now-onlineLastSend<65)return;onlineLastSend=now;const p=world.players[onlineRole];sendOnline("state",{x:p.x,y:p.y,vx:p.vx,vy:p.vy,face:p.face,lives})}
 
@@ -131,6 +131,13 @@ function makeLevel(n){
  const gems=src.gems.map((g,i)=>({x:g[0],y:g[1],type:g[2],taken:false,phase:i*1.7}));
  return {players:[{element:0,x:70,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1},{element:1,x:125,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1}],plats,hazards,gems,exit:{x:1175,y:515,w:55,h:105},tick:0};
 }
+async function enterImmersive(){
+ const shell=$("gameShell");
+ try{if(!document.fullscreenElement&&shell.requestFullscreen)await shell.requestFullscreen({navigationUI:"hide"});}catch(err){console.info("Tam ekran isteği tarayıcı tarafından engellendi:",err)}
+ try{if(screen.orientation?.lock)await screen.orientation.lock("landscape")}catch{}
+}
+function leaveImmersive(){try{if(document.fullscreenElement)document.exitFullscreen()}catch{}}
+$("back").addEventListener("click",leaveImmersive);
 function launchLevel(n){
  level=n;lives=3;active=onlineMode?onlineRole:0;world=makeLevel(level);playing=true;paused=false;elapsed=0;
  keys.left=keys.right=keys.jump=false;jumpBuffer[0]=jumpBuffer[1]=0;
@@ -141,6 +148,7 @@ function launchLevel(n){
  try{startMusic()}catch(audioError){console.warn("Müzik başlatılamadı:",audioError)}
 }
 function startGame(){
+ enterImmersive();
  try{
   if(playing)return;
   launchLevel(1);
