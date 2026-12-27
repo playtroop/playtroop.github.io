@@ -16,7 +16,7 @@ function notify(text){$('message').textContent=text}
 function updateHud(){$('crystals').textContent=collected}
 function start(){
  $('intro').classList.add('hidden');$('pause').classList.add('hidden');
- fullscreen.enter();active=true;paused=false;last=performance.now();notify('Kristalleri ara. Antik kapı seni bekliyor.');
+ fullscreen.enter();input.activate();active=true;paused=false;last=performance.now();notify('Kristalleri ara. Antik kapı seni bekliyor.');
  if(input.isTouch)$('mobileUI').style.display='block';
 }
 $('play').addEventListener('click',start);
