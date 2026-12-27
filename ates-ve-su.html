@@ -98,8 +98,10 @@ async function connectOnline(code,role){
  onlineChannel.on("broadcast",{event:"peer-left"},({payload})=>{if(payload.from!==onlineRole){onlinePeerReady=false;onlineStatus("Arkadaşın bağlantıyı kesti.")}});
  const status=await new Promise(resolve=>{const timer=setTimeout(()=>resolve("TIMEOUT"),12000);onlineChannel.subscribe(v=>{if(v==="SUBSCRIBED"){clearTimeout(timer);resolve(v)}else if(v==="CHANNEL_ERROR"||v==="TIMED_OUT"){clearTimeout(timer);resolve(v)}})});
  if(status!=="SUBSCRIBED"){await disconnectOnline();throw new Error("Odaya bağlanılamadı. İnternet bağlantını kontrol et.")};
- onlineStatus("Oda kodun: "+code+" — arkadaşına gönder. "+(role===0?"Arkadaşının katılması bekleniyor.":"Odaya katıldın, ev sahibinin başlatmasını bekle."));
+ onlineStatus("Oda kodun: "+code+" — arkadaşına gönder. "+(role===0?"Arkadaşının katılması bekleniyor.":"Bağlandın. Ev sahibinin başlatmasını bekle."));
  sendOnline("peer-ready",{room:code});
+ if(onlineReadyTimer)clearInterval(onlineReadyTimer);
+ onlineReadyTimer=setInterval(()=>{if(onlineMode&&onlineChannel)sendOnline("peer-ready",{room:code})},1200);
  if(role===0)$("onlineStartBtn").style.display="none";
 }
 async function createOnlineRoom(){try{$("createRoomBtn").disabled=true;const code=makeRoomCode();$("roomCode").value=code;await connectOnline(code,0)}catch(e){await disconnectOnline();onlineStatus(e.message||"Oda oluşturulamadı.")}finally{$("createRoomBtn").disabled=false}}
