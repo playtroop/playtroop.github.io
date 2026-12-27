@@ -56,7 +56,7 @@ async function init(){
   world=createWorld(engine);player=createPlayer(engine,world);
   input=createInput($('viewport'));fullscreen=setupFullscreen(handleFullscreenChange);
   crystals=world.crystals;
-  loop=createGameLoop({update,render,onError(error){console.error('Game loop error:',error);active=false;paused=true;notify('Oyun durdu. Sayfayı yenileyip tekrar deneyebilirsin.');showPause('BİR HATA OLUŞTU','YENİDEN BAŞLAT');$('resume').onclick=()=>location.reload();}});
+  loop=createGameLoop({update,render,onError(error){active=false;paused=true;notify('Oyun durdu. Sayfayı yenileyip tekrar deneyebilirsin.');showPause('BİR HATA OLUŞTU','YENİDEN BAŞLAT');$('resume').onclick=()=>location.reload();}});
   $('play').addEventListener('click',startGame);
   $('gateStart').addEventListener('click',enterAndStart);
   $('gateContinue').addEventListener('click',startGame);
@@ -80,7 +80,7 @@ async function init(){
   const autoEntered=await fullscreen.enter();
   if(autoEntered)showIntro();else showGate();
  }catch(error){
-  console.error('Lost Temple initialization failed:',error);
+  
   loading.textContent='GRAFİK MOTORU BAŞLATILAMADI';
   notify('WebGL desteklenmiyor veya başlatılamadı. Güncel bir tarayıcı deneyebilirsin.');
   showGate();
