@@ -20,3 +20,12 @@
 .screen-icon{margin:18px auto 8px;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:#8ce8ff;font-size:34px;border:1px solid #8ce8ff55;background:#65dfff12;box-shadow:0 0 35px #39c9ff22}
 .fullscreen-gate button.ghost{background:#ffffff10;border:1px solid #ffffff30;color:#eaf5ff;margin-top:9px;box-shadow:none}
 .fullscreen-gate small{margin-top:14px}
+
+/* Performance HUD */
+.hud-right{display:flex;align-items:center;gap:9px;pointer-events:auto}
+.performance{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #ffffff2b;border-radius:14px;background:#071421d9;backdrop-filter:blur(14px);font-size:10px;font-weight:800;white-space:nowrap}
+.performance>b{color:#91e7bd;font-variant-numeric:tabular-nums}
+.performance label{color:#8fa7b9;letter-spacing:1px}
+.performance select{max-width:82px;border:1px solid #ffffff24;border-radius:8px;background:#182b3c;color:#fff;padding:6px 7px;font:700 10px Outfit;outline:none}
+.performance small{color:#ffc18b;font-size:9px;letter-spacing:.4px}
+@media(max-width:620px){.hud{padding-left:12px;padding-right:12px}.hud-right{gap:5px}.performance{gap:5px;padding:6px}.performance label{display:none}.performance select{max-width:66px;padding:5px 3px}.performance small{display:none}.stats{gap:4px}.stats span{padding:8px 9px;font-size:10px}.brand{font-size:12px;letter-spacing:1px}}
