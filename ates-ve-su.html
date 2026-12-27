@@ -60,10 +60,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");
-const W=1280,H=720;\n// Altı farklı tapınak düzeni; son bölüm en zorlu parkurdur.
+const W=1280,H=720;
+// Altı farklı tapınak düzeni; son bölüm en zorlu parkurdur.
 let level=1,lives=3,active=0,playing=false,paused=false,last=0,raf=0,toastTimer=0,elapsed=0;
 const keys={left:false,right:false,jump:false},jumpBuffer=[0,0];
-let world=null;\nlet musicEnabled=true,musicCtx=null,musicMaster=null,musicTimer=null,musicStep=0;
+let world=null;
+let musicEnabled=true,musicCtx=null,musicMaster=null,musicTimer=null,musicStep=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1600)}
 function layout(){
@@ -117,7 +119,8 @@ document.querySelectorAll("#mobileControls [data-key]").forEach(btn=>{
  btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("lostpointercapture",up);
  btn.addEventListener("contextmenu",e=>e.preventDefault());
 });
-$("switchBtn").addEventListener("click",switchPlayer);\n$("musicBtn").addEventListener("click",()=>{musicEnabled=!musicEnabled;if(musicEnabled)startMusic();else stopMusic();$("musicBtn").textContent=musicEnabled?"♫ MÜZİK AÇIK":"♫ MÜZİK KAPALI";});
+$("switchBtn").addEventListener("click",switchPlayer);
+$("musicBtn").addEventListener("click",()=>{musicEnabled=!musicEnabled;if(musicEnabled)startMusic();else stopMusic();$("musicBtn").textContent=musicEnabled?"♫ MÜZİK AÇIK":"♫ MÜZİK KAPALI";});
 $("startBtn").onclick=startGame;
 $("howBtn").onclick=()=>toast("Her karakter yalnızca kendi rengindeki havuzdan geçebilir. İki karakterin kristallerini topla ve ikisini de çıkışa götür.");
 $("resumeBtn").onclick=()=>{paused=false;$("pause").style.display="none";if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(musicEnabled?.24:0,musicCtx.currentTime,.2);last=performance.now();raf=requestAnimationFrame(loop)};
