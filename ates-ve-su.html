@@ -88,8 +88,20 @@ function makeLevel(n){
  return {players:[{element:0,x:70,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1},{element:1,x:125,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1}],plats,hazards,gems,exit:{x:1175,y:515,w:55,h:105},tick:0};
 }
 function startGame(){
- level=1;lives=3;active=0;world=makeLevel(level);playing=true;paused=false;elapsed=0;
- $("menu").style.display="none";$("result").style.display="none";$("pause").style.display="none";updateHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+ try{
+  if(playing)return;
+  level=1;lives=3;active=0;world=makeLevel(level);playing=true;paused=false;elapsed=0;
+  keys.left=keys.right=keys.jump=false;jumpBuffer[0]=jumpBuffer[1]=0;
+  $("menu").style.display="none";$("result").style.display="none";$("pause").style.display="none";
+  updateHud();last=performance.now();cancelAnimationFrame(raf);
+  drawWorld(last);
+  raf=requestAnimationFrame(loop);
+  try{startMusic()}catch(audioError){console.warn("Müzik başlatılamadı:",audioError)}
+ }catch(error){
+  playing=false;$("menu").style.display="grid";
+  toast("Oyun başlatılamadı. Sayfayı yenileyip tekrar dene.");
+  console.error("Ateş ve Su başlatma hatası:",error);
+ }
 }
 function updateHud(){
  $("levelNo").textContent=String(level).padStart(2,"0");
@@ -121,7 +133,10 @@ document.querySelectorAll("#mobileControls [data-key]").forEach(btn=>{
 });
 $("switchBtn").addEventListener("click",switchPlayer);
 $("musicBtn").addEventListener("click",()=>{musicEnabled=!musicEnabled;if(musicEnabled)startMusic();else stopMusic();$("musicBtn").textContent=musicEnabled?"♫ MÜZİK AÇIK":"♫ MÜZİK KAPALI";});
-$("startBtn").onclick=startGame;
+const startButton=$("startBtn");
+ startButton.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();startGame()});
+ startButton.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse"){e.preventDefault();e.stopPropagation();startGame()}});
+ startButton.style.pointerEvents="auto";
 $("howBtn").onclick=()=>toast("Her karakter yalnızca kendi rengindeki havuzdan geçebilir. İki karakterin kristallerini topla ve ikisini de çıkışa götür.");
 $("resumeBtn").onclick=()=>{paused=false;$("pause").style.display="none";if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(musicEnabled?.24:0,musicCtx.currentTime,.2);last=performance.now();raf=requestAnimationFrame(loop)};
 $("nextBtn").onclick=()=>{level++;lives=3;active=0;world=makeLevel(level);$("result").style.display="none";updateHud();last=performance.now();raf=requestAnimationFrame(loop)};
