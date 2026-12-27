@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101b25"><title>Ateş ve Su: Kayıp Tapınak | PlayTroop</title>
+<meta name="description" content="PlayTroop Ateş ve Su — iki oyunculu gerçek zamanlı online tapınak macerası.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fire:#ff754b;--water:#54d9ff;--gold:#ffd77a;--panel:rgba(12,23,31,.88)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b141b;color:#f4f8f8;font-family:Outfit,system-ui,sans-serif}body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#25404a 0,#101b25 55%,#081017 100%)}
+#shell{width:min(100vw, calc(100dvh * 1.7778));height:min(100dvh, calc(100vw * .5625));position:relative;overflow:hidden;background:#101b25;box-shadow:0 24px 90px #0009}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.top{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:clamp(8px,1.6vw,18px);pointer-events:none;z-index:3}
+.brand{font-weight:900;letter-spacing:2px;font-size:clamp(10px,1.5vw,16px);text-shadow:0 2px 10px #000}.brand b{color:#ff9b64}
+.status{display:flex;gap:8px;align-items:center}.pill{border:1px solid #ffffff25;background:#07131dc9;border-radius:999px;padding:7px 12px;font-size:clamp(9px,1.2vw,13px);font-weight:700;backdrop-filter:blur(12px);box-shadow:0 5px 20px #0004}.pill span{color:var(--gold)}
+#menu{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#07131c33,#07131c9c)}
+.panel{width:min(460px,94%);padding:clamp(20px,4vw,34px);border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(145deg,#172d38f2,#0a1721f5);box-shadow:0 24px 80px #0009, inset 0 1px #ffffff18;text-align:center;backdrop-filter:blur(18px)}
+.logo{font-size:clamp(28px,5vw,48px);font-weight:900;line-height:1;letter-spacing:-2px;margin:0 0 8px}.logo .f{color:#ff8657;text-shadow:0 0 24px #ff603b88}.logo .w{color:#62dfff;text-shadow:0 0 24px #38caff88}
+.sub{margin:0 auto 22px;color:#b6c8ce;font-size:13px;line-height:1.55;max-width:330px}
+.actions{display:grid;gap:10px}.btn{border:0;border-radius:13px;padding:13px 16px;font:800 14px Outfit;cursor:pointer;color:#07131b;background:linear-gradient(100deg,#ff9a64,#ffd17a);box-shadow:0 8px 22px #ff915233;transition:.18s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn.secondary{color:#eaf7fa;background:#ffffff10;border:1px solid #ffffff25;box-shadow:none}.btn.blue{background:linear-gradient(100deg,#39bde9,#8be8ff)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.field{width:100%;border:1px solid #ffffff2b;background:#07131b;color:#fff;border-radius:12px;padding:13px;font:700 16px Outfit;text-align:center;letter-spacing:4px;text-transform:uppercase;outline:none}.field:focus{border-color:#6bdcff}
+.note{font-size:12px;color:#9eb5bd;min-height:18px;margin-top:12px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.divider{display:flex;align-items:center;gap:10px;color:#75909a;font-size:11px;margin:3px 0}.divider:before,.divider:after{content:"";height:1px;background:#ffffff20;flex:1}
+#hud{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:end;padding:12px 16px;pointer-events:none;z-index:2}
+.playerTag{display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:12px;background:#07131dcc;border:1px solid #ffffff22;font-size:12px;font-weight:800;box-shadow:0 6px 18px #0005}.orb{width:10px;height:10px;border-radius:50%;box-shadow:0 0 12px currentColor}.fire{color:#ff8154}.water{color:#61dfff}
+#mobileControls{position:absolute;inset:auto 0 8%;display:none;justify-content:space-between;padding:0 5%;z-index:4;pointer-events:none}
+.pad{display:flex;gap:10px;pointer-events:auto}.ctrl{width:clamp(48px,8vw,70px);height:clamp(48px,8vw,70px);border-radius:50%;border:1px solid #ffffff55;background:#071722bb;color:white;font-size:24px;font-weight:900;backdrop-filter:blur(8px);box-shadow:0 5px 18px #0007;touch-action:none;user-select:none}.ctrl:active,.ctrl.active{background:#ffffff40;transform:scale(.94)}
+#toast{position:absolute;left:50%;top:17%;transform:translate(-50%,-10px);z-index:6;background:#081923ed;border:1px solid #ffffff25;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}#toast.show{opacity:1;transform:translate(-50%,0)}
+#result{position:absolute;inset:0;z-index:6;display:none;place-items:center;background:#06121ac9;backdrop-filter:blur(8px)}#result .panel{max-width:390px}
+#exit{position:absolute;top:14px;left:14px;z-index:7;border:1px solid #ffffff25;background:#07131bcc;color:#fff;border-radius:10px;padding:8px 12px;font:700 12px Outfit;text-decoration:none}
+@media(max-width:700px){#shell{width:100vw;height:100dvh;box-shadow:none}.top{padding:12px}.pill{padding:6px 9px}.brand{font-size:11px}#mobileControls{display:flex;bottom:10%}.playerTag{font-size:10px;padding:6px 8px}#hud{padding:10px}.panel{border-radius:20px}.sub{font-size:12px}}
+@media(orientation:portrait) and (max-width:700px){#shell{width:100vw;height:100dvh}canvas{object-fit:cover}}
+</style>
+</head>
+<body>
+<div id="shell">
+<canvas id="game" width="1280" height="720" aria-label="Ateş ve Su oyun alanı"></canvas>
+<div class="top"><div class="brand">PLAY<b>TROOP</b> <span style="color:#8faeb7">/ LOST TEMPLE</span></div><div class="status"><div class="pill">BÖLÜM <span id="level">01</span></div><div class="pill" id="connection">● ÇEVRİMDIŞI</div></div></div>
+<a id="exit" href="../">← PlayTroop</a>
+<div id="hud"><div class="playerTag"><i class="orb fire"></i><span id="fireName">ATEŞ · Oyuncu 1</span></div><div class="playerTag"><i class="orb water"></i><span id="waterName">SU · Oyuncu 2</span></div></div>
+<div id="mobileControls"><div class="pad"><button class="ctrl" data-key="left">‹</button><button class="ctrl" data-key="right">›</button></div><div class="pad"><button class="ctrl" data-key="jump">↑</button></div></div>
+<div id="toast"></div>
+<div id="menu"><div class="panel">
+<h1 class="logo"><span class="f">ATEŞ</span> <span style="color:#d8e8ec">&</span> <span class="w">SU</span></h1>
+<p class="sub">Kayıp Tapınak'a hoş geldin. İki oyuncu, tek hedef: elementlerin gücünü birleştir ve çıkış kapısını aç.</p>
+<div class="actions">
+<input id="playerName" class="field" maxlength="14" placeholder="OYUNCU ADIN" value="Oyuncu">
+<button class="btn" id="create">✦ YENİ ODA OLUŞTUR</button>
+<div class="divider">VEYA ARKADAŞINA KATIL</div>
+<input id="roomCode" class="field" maxlength="5" placeholder="ODA KODU">
+<button class="btn blue" id="join">ODAYA KATIL</button>
+</div><div class="note" id="menuNote">İki farklı cihazdan aynı odaya bağlanın. Ücretsiz online.</div>
+</div></div>
+<div id="result"><div class="panel"><h2 class="logo">TAPINAK <span style="color:#ffd77a">TAMAMLANDI!</span></h2><p class="sub">Ateş ve Su birlikte başardı. Ekip çalışması kazandı!</p><button class="btn" id="again">YENİDEN OYNA</button><button class="btn secondary" id="backMenu" style="margin-top:9px">ANA MENÜ</button></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=> {
+"use strict";
+const SUPABASE_URL="https://gwepgtvwximzflqsljbw.supabase.co";
+const SUPABASE_KEY="sb_publishable_RSfh6Og2toK3cyfDPCcSww_Wjq2F_7A";
+const $=id=>document.getElementById(id), canvas=$("game"),ctx=canvas.getContext("2d");
+const W=1280,H=720,ROOM_RE=/^[A-Z0-9]{5}$/;
+let supa=null,channel=null,roomCode="",playerId=crypto.randomUUID(),playerName="Oyuncu",role=0,host=false,joined=false,players={},world=null,raf=0,last=0,lastBroadcast=0,toastTimer=0;
+const input={left:false,right:false,jump:false},remoteInput={left:false,right:false,jump:false};
+let lastJump=false,level=1;
+if(window.supabase?.createClient){supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}
+function say(message){$("toast").textContent=message;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200)}
+function setNote(message){$("menuNote").textContent=message}
+function setConnection(s){$("connection").textContent=s}
+function makeCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
+function send(event,payload){if(channel&&joined)channel.send({type:"broadcast",event,payload})}
+function baseLevel(){return {tick:0,done:false,players:[{x:125,y:532,vx:0,vy:0,w:42,h:62,on:false,alive:true},{x:185,y:532,vx:0,vy:0,w:42,h:62,on:false,alive:true}],gems:[{x:375,y:478,type:0,taken:false},{x:870,y:475,type:1,taken:false},{x:642,y:315,type:0,taken:false},{x:1055,y:315,type:1,taken:false}],switches:[{x:520,y:584,pressed:false},{x:760,y:584,pressed:false}],gateOpen:false,waterGate:false,fireGate:false,started:true};}
+async function connect(code,isHost){
+ if(!supa){setNote("Online bağlantı modülü yüklenemedi. Sayfayı yenile.");return}
+ if(channel){try{await supa.removeChannel(channel)}catch{}channel=null}
+ roomCode=code;host=isHost;joined=false;role=isHost?0:1;
+ channel=supa.channel("firewater-"+code,{config:{broadcast:{self:false},presence:{key:playerId}}});
+ channel.on("presence",{event:"sync"},()=>{const state=channel.presenceState();const ids=Object.keys(state);players={};ids.forEach((id,i)=>{const p=state[id]?.[0]||{};players[id]={id,name:p.name||"Oyuncu",role:p.role??i}});const others=ids.filter(id=>id!==playerId);if(host&&others.length){const other=players[others[0]];if(other)other.role=1}updateNames();if(ids.length>=2){setNote("İki oyuncu bağlandı. Macera başlıyor!");if(host&&!world){world=baseLevel();send("start",{world,roomCode})}}else setNote("Oda hazır. Arkadaşını bekliyoruz… Kod: "+roomCode)});
+ channel.on("broadcast",{event:"start"},({payload})=>{if(!host&&payload?.world){world=payload.world;role=1;beginGame()}});
+ channel.on("broadcast",{event:"input"},({payload})=>{if(host&&payload?.id!==playerId)Object.assign(remoteInput,payload.input||{})});
+ channel.on("broadcast",{event:"state"},({payload})=>{if(!host&&payload?.world)world=payload.world});
+ channel.on("broadcast",{event:"finish"},()=>showResult());
+ channel.on("broadcast",{event:"restart"},({payload})=>{if(!host&&payload?.world)world=payload.world});
+ channel.subscribe(async status=>{if(status==="SUBSCRIBED"){await channel.track({name:playerName,role,joinedAt:Date.now()});joined=true;setConnection("● ONLINE");$("menu").style.display="none";setNote("Bağlanıyor…");if(isHost){world=null;say("Oda kuruldu · Kod: "+code)}else{say("Odaya katıldın!");}beginGame(false)}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){setConnection("● BAĞLANTI HATASI");setNote("Bağlantı kurulamadı. Yeniden dene.")}});
+}
+function beginGame(start=true){cancelAnimationFrame(raf);if(start&&host)world=baseLevel();last=performance.now();raf=requestAnimationFrame(loop)}
+function updateNames(){const vals=Object.values(players).sort((a,b)=>a.role-b.role);$("fireName").textContent="ATEŞ · "+(vals.find(p=>p.role===0)?.name||"Oyuncu 1");$("waterName").textContent="SU · "+(vals.find(p=>p.role===1)?.name||"Oyuncu 2")}
+function setInput(key,val){input[key]=val;if(joined)send("input",{id:playerId,input:{...input}})}
+function keydown(e){const k=e.key.toLowerCase();let key=null;if(k==="a"||k==="arrowleft")key="left";if(k==="d"||k==="arrowright")key="right";if(k==="w"||k==="arrowup"||k===" ")key="jump";if(key){e.preventDefault();setInput(key,true)}}
+function keyup(e){const k=e.key.toLowerCase();let key=null;if(k==="a"||k==="arrowleft")key="left";if(k==="d"||k==="arrowright")key="right";if(k==="w"||k==="arrowup"||k===" ")key="jump";if(key){e.preventDefault();setInput(key,false)}}
+window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup);window.addEventListener("blur",()=>{Object.keys(input).forEach(k=>setInput(k,false))});
+document.querySelectorAll(".ctrl").forEach(btn=>{const key=btn.dataset.key;const down=e=>{e.preventDefault();btn.classList.add("active");setInput(key,true)};const up=e=>{e.preventDefault();btn.classList.remove("active");setInput(key,false)};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("pointerleave",up)});
+$("create").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);let code=makeCode();$("roomCode").value=code;setNote("Oda oluşturuluyor…");await connect(code,true)};
+$("join").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);const code=$("roomCode").value.trim().toUpperCase();if(!ROOM_RE.test(code)){setNote("Lütfen 5 karakterli oda kodunu gir.");return}setNote("Odaya bağlanılıyor…");await connect(code,false)};
+$("again").onclick=()=>{if(host){world=baseLevel();send("restart",{world});$("result").style.display="none";beginGame(false)}else say("Yeni oyunu oda sahibi başlatabilir.")};
+$("backMenu").onclick=()=>location.reload();
+function physics(dt){
+ if(!world||!host||world.done)return;
+ const platforms=[{x:0,y:620,w:1280,h:100},{x:70,y:540,w:300,h:24},{x:320,y:465,w:190,h:22},{x:560,y:385,w:190,h:22},{x:780,y:465,w:180,h:22},{x:950,y:385,w:250,h:22},{x:90,y:300,w:180,h:20},{x:390,y:245,w:170,h:20},{x:710,y:255,w:180,h:20},{x:1020,y:220,w:180,h:20}];
+ const gates=[{x:605,y:490,w:28,h:130,open:world.gateOpen},{x:895,y:300,w:25,h:165,open:world.waterGate}];
+ for(let i=0;i<2;i++){
+  const p=world.players[i],ctl=i===role?input:remoteInput;
+  if(!p.alive)continue;
+  p.vx=(ctl.right?1:0)-(ctl.left?1:0);p.vx*=245;
+  p.x+=p.vx*dt;p.x=Math.max(18,Math.min(W-p.w-18,p.x));
+  if(ctl.jump&&!p._jump&&!p.on)p.vy=-590;
+  p._jump=ctl.jump;
+  p.vy=Math.min(900,p.vy+1450*dt);const oldY=p.y;p.y+=p.vy*dt;p.on=false;
+  for(const pl of platforms){if(p.x+p.w>pl.x&&p.x<pl.x+pl.w&&oldY+p.h<=pl.y+8&&p.y+p.h>=pl.y&&p.vy>=0){p.y=pl.y-p.h;p.vy=0;p.on=true}}
+  for(const g of gates){if(!g.open&&p.x+p.w>g.x&&p.x<g.x+g.w&&p.y+p.h>g.y&&p.y<g.y+g.h){if(p.vx>0)p.x=g.x-p.w-1;else if(p.vx<0)p.x=g.x+g.w+1}}
+  if(p.y>H+100){p.x=i===0?125:185;p.y=532;p.vy=0}
+  // Elemental pools are fatal only to the opposite character.
+  if(p.y+p.h>600&&p.x>425&&p.x<550&&i===0){p.x=i===0?125:185;p.y=532;p.vy=0}
+  if(p.y+p.h>600&&p.x>780&&p.x<900&&i===1){p.x=i===0?125:185;p.y=532;p.vy=0}
+ }
+ for(const gem of world.gems){if(gem.taken)continue;const p=world.players[gem.type];if(Math.hypot(p.x+p.w/2-gem.x,p.y+p.h/2-gem.y)<43)gem.taken=true}
+ const all=world.gems.every(g=>g.taken);world.gateOpen=all;
+ world.switches[0].pressed=world.players[0].x+world.players[0].w>500&&world.players[0].x<550&&world.players[0].y>540;
+ world.switches[1].pressed=world.players[1].x+world.players[1].w>740&&world.players[1].x<790&&world.players[1].y>540;
+ world.waterGate=world.switches[0].pressed||world.switches[1].pressed;
+ if(world.players.every(p=>p.x>1160&&p.y>300)&&all){world.done=true;send("finish",{});showResult()}
+ world.tick++;
+}
+function loop(now){const dt=Math.min(.035,(now-last)/1000||0);last=now;if(host){physics(dt);if(joined&&now-lastBroadcast>55){send("state",{world});lastBroadcast=now}}draw(now);raf=requestAnimationFrame(loop)}
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function glow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,"transparent");ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+function drawBackground(t){
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#142d39");sky.addColorStop(.52,"#1b3c40");sky.addColorStop(1,"#0b1b23");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ glow(620,200,440,"#397d6d44");glow(1080,80,250,"#d5a65b22");
+ // distant temple silhouettes
+ for(let i=0;i<8;i++){let x=i*180-30;ctx.fillStyle=i%2?"#19353a":"#214448";ctx.fillRect(x,260,120,370);ctx.fillRect(x-20,250,160,20);ctx.fillRect(x+12,220,96,18);ctx.fillRect(x+30,190,60,32)}
+ // pillars and carved stone
+ for(let i=0;i<7;i++){let x=i*215-40;const g=ctx.createLinearGradient(x,0,x+65,0);g.addColorStop(0,"#263e40");g.addColorStop(.5,"#587064");g.addColorStop(1,"#1a3034");ctx.fillStyle=g;ctx.fillRect(x,285,66,350);ctx.fillStyle="#789079";ctx.fillRect(x-8,280,82,14);ctx.fillRect(x-5,610,76,16);ctx.strokeStyle="#a7b28b55";ctx.lineWidth=2;for(let y=330;y<590;y+=48){ctx.beginPath();ctx.moveTo(x+12,y);ctx.lineTo(x+54,y);ctx.stroke()}}
+ // hanging vines
+ for(let i=0;i<20;i++){let x=(i*97+35)%W;ctx.strokeStyle="#315f4c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x-25,70,x+35,95,x+5,170+(i%3)*30);ctx.stroke();for(let j=0;j<3;j++){ctx.fillStyle="#4e8b5b";ctx.beginPath();ctx.ellipse(x+j*7,70+j*25,13,5,j*.7,0,Math.PI*2);ctx.fill()}}
+ // floating motes
+ for(let i=0;i<55;i++){let x=(i*173+(t*.012*(i%3+1)))%W,y=(i*83+Math.sin(t*.001+i)*22)%560;ctx.fillStyle=i%3?"#b6e7b477":"#ffd98b88";ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill()}
+}
+function drawPlatforms(){
+ const plats=[{x:0,y:620,w:1280,h:100},{x:70,y:540,w:300,h:24},{x:320,y:465,w:190,h:22},{x:560,y:385,w:190,h:22},{x:780,y:465,w:180,h:22},{x:950,y:385,w:250,h:22},{x:90,y:300,w:180,h:20},{x:390,y:245,w:170,h:20},{x:710,y:255,w:180,h:20},{x:1020,y:220,w:180,h:20}];
+ for(const p of plats){const g=ctx.createLinearGradient(0,p.y,0,p.y+p.h);g.addColorStop(0,"#a4a27a");g.addColorStop(.18,"#596d5d");g.addColorStop(1,"#263c3b");rounded(p.x,p.y,p.w,p.h,5,g,"#c2b78b");ctx.fillStyle="#d2c68f";ctx.fillRect(p.x+5,p.y+3,p.w-10,3);for(let x=p.x+18;x<p.x+p.w-8;x+=42){ctx.fillStyle="#b3ad7b55";ctx.fillRect(x,p.y+9,18,2)}}
+ // element pools
+ const water=ctx.createLinearGradient(0,570,0,620);water.addColorStop(0,"#5be5ff");water.addColorStop(1,"#126a9c");ctx.fillStyle=water;ctx.fillRect(425,590,125,30);ctx.fillStyle="#b4f7ff88";for(let x=435;x<545;x+=22){ctx.beginPath();ctx.ellipse(x,598+Math.sin(performance.now()/280+x)*3,10,2,0,0,Math.PI*2);ctx.fill()}
+ const lava=ctx.createLinearGradient(0,570,0,620);lava.addColorStop(0,"#ffbd60");lava.addColorStop(1,"#b52d22");ctx.fillStyle=lava;ctx.fillRect(780,590,120,30);glow(840,600,70,"#ff5d2433");
+}
+function drawGates(){if(!world)return;const gates=[{x:605,y:490,w:28,h:130,open:world.gateOpen},{x:895,y:300,w:25,h:165,open:world.waterGate}];for(const g of gates){if(g.open)continue;rounded(g.x,g.y,g.w,g.h,5,"#253b3b","#c6b78a");for(let y=g.y+10;y<g.y+g.h;y+=22){ctx.fillStyle="#bcae7d";ctx.fillRect(g.x+5,y,g.w-10,4)}glow(g.x+g.w/2,g.y+g.h/2,60,"#f4cb7440")}}
+function drawGem(g,t){if(g.taken)return;const color=g.type===0?"#ff9a61":"#67e5ff";glow(g.x,g.y,48,color+"55");ctx.save();ctx.translate(g.x,g.y+Math.sin(t/330+g.x)*5);ctx.rotate(Math.PI/4);ctx.shadowColor=color;ctx.shadowBlur=22;const gr=ctx.createLinearGradient(-15,-20,15,20);gr.addColorStop(0,"#fff");gr.addColorStop(.25,color);gr.addColorStop(1,g.type===0?"#a92d20":"#1264aa");ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(17,0);ctx.lineTo(0,22);ctx.lineTo(-17,0);ctx.closePath();ctx.fill();ctx.restore()}
+function drawSwitch(s,index){const c=index===0?"#ff9866":"#64dcff";rounded(s.x-23,s.y-12,46,12,5,s.pressed?c:"#394b4b",s.pressed?"#fff":"#8c9c86");if(s.pressed)glow(s.x,s.y,38,c+"77")}
+function drawCharacter(p,index,t){const fire=index===0,main=fire?"#ff754c":"#49cfff",light=fire?"#ffd08a":"#c5f7ff",dark=fire?"#9e342d":"#176a9c";const x=p.x,y=p.y;glow(x+21,y+35,58,main+"45");ctx.save();ctx.translate(x+21,y+31);
+ // flame/water aura
+ if(fire){ctx.fillStyle="#ff8a4d";ctx.beginPath();ctx.moveTo(-18,12);ctx.quadraticCurveTo(-30,-12,-9,-35);ctx.quadraticCurveTo(-12,-12,0,-48);ctx.quadraticCurveTo(9,-23,18,-34);ctx.quadraticCurveTo(30,-7,17,13);ctx.fill()}else{ctx.fillStyle="#52d8ff66";ctx.beginPath();ctx.ellipse(0,0,25,36,0,0,Math.PI*2);ctx.fill()}
+ // body
+ const body=ctx.createLinearGradient(-15,-5,15,35);body.addColorStop(0,light);body.addColorStop(.45,main);body.addColorStop(1,dark);ctx.fillStyle=body;ctx.beginPath();ctx.roundRect(-15,-4,30,36,13);ctx.fill();
+ // head
+ ctx.shadowColor=main;ctx.shadowBlur=14;ctx.fillStyle=light;ctx.beginPath();ctx.arc(0,-17,17,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ // face
+ ctx.fillStyle="#24343b";ctx.beginPath();ctx.arc(-6,-18,2.5,0,Math.PI*2);ctx.arc(6,-18,2.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#24343b";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-11,5,.15,Math.PI-.15);ctx.stroke();
+ // limbs
+ ctx.strokeStyle=dark;ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-11,27);ctx.lineTo(-14,39);ctx.moveTo(11,27);ctx.lineTo(14,39);ctx.moveTo(-13,5);ctx.lineTo(-21,17);ctx.moveTo(13,5);ctx.lineTo(21,17);ctx.stroke();
+ ctx.restore();if(index===role){ctx.strokeStyle="#fff9";ctx.setLineDash([4,5]);ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-5,y-8,52,78,14);ctx.stroke();ctx.setLineDash([])}}
+function draw(t){drawBackground(t);drawPlatforms();drawGates();if(world){world.gems.forEach(g=>drawGem(g,t));world.switches.forEach(drawSwitch);world.players.forEach((p,i)=>drawCharacter(p,i,t));if(world.gateOpen){glow(1190,340,100,"#ffd77a55");ctx.fillStyle="#f5d17d";ctx.font="900 17px Outfit";ctx.textAlign="center";ctx.fillText("ÇIKIŞ",1190,330)}}else{ctx.fillStyle="#fff";ctx.font="800 28px Outfit";ctx.textAlign="center";ctx.fillText("ODANIN KURULMASI BEKLENİYOR",640,370)}}
+function showResult(){$("result").style.display="grid";say("Bölüm tamamlandı!")}
+})();
+</script>
+</body></html>
