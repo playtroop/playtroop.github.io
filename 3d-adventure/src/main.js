@@ -55,6 +55,11 @@ function update(dt){
   $('fpsValue').textContent=q.fps+' FPS';
   $('qualityValue').textContent=q.label;
   $('qualitySelect').value=q.selected;
+  let nearest=Infinity;
+  for(const crystal of crystals)if(!crystal.userData.collected)nearest=Math.min(nearest,player.position.distanceTo(crystal.position));
+  const exitDistance=player.position.distanceTo(world.exit.position);
+  if(nearest<3.2)notify('HEDEF YAKIN · E / ETKİLEŞİM ile kristali al');
+  else if(exitDistance<5)notify(collected===crystals.length?'E / ETKİLEŞİM · PORTALI AÇ':'PORTAL KİLİTLİ · '+(crystals.length-collected)+' KRİSTAL GEREKLİ');
  }
 }
 function render(){if(engine)engine.render();}
