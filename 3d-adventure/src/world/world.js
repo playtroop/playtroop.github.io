@@ -47,10 +47,11 @@ export function createWorld(engine){
  const stone=mat('#667987',.82),darkStone=mat('#344b59'),moss=mat('#3c6953'),gold=mat('#dcae63',.32,.7),ground=mat('#344d43',.96);
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,110,1,1),ground);floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
  const grid=new THREE.GridHelper(100,50,'#78918b','#49645c');grid.position.y=-.1;grid.material.transparent=true;grid.material.opacity=.12;scene.add(grid);
- for(let i=0;i<8;i++){const x=-35+i*10;const pillar=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(2.8,.6,2.8),darkStone);base.position.y=.3;pillar.add(base);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.85,.98,10,8),stone);shaft.position.y=5.5;shaft.castShadow=true;shaft.receiveShadow=true;pillar.add(shaft);const cap=new THREE.Mesh(new THREE.BoxGeometry(3.1,.65,3.1),gold);cap.position.y=10.7;pillar.add(cap);pillar.position.set(x,0,-22-(i%2)*5);scene.add(pillar);}
- for(let side of [-1,1]){for(let i=0;i<9;i++){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.6,7,7),mat('#493b2d'));trunk.position.set(side*(24+(i%3)*5),3,-35+i*9);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(3.2,1),moss);crown.position.set(trunk.position.x,7.5,trunk.position.z);crown.castShadow=true;scene.add(crown);}}
- for(let i=0;i<34;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.4+Math.random()*2,1+Math.random()*2,1.5+Math.random()*2),i%3?stone:moss);b.position.set((Math.random()-.5)*78,.4+Math.random(),(Math.random()-.5)*78);b.rotation.y=Math.random()*2;b.castShadow=true;b.receiveShadow=true;scene.add(b);}
+ for(let i=0;i<8;i++){const x=-35+i*10;const pillar=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(2.8,.6,2.8),darkStone);base.position.y=.3;pillar.add(base);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.85,.98,10,8),stone);shaft.position.y=5.5;shaft.castShadow=true;shaft.receiveShadow=true;pillar.add(shaft);const cap=new THREE.Mesh(new THREE.BoxGeometry(3.1,.65,3.1),gold);cap.position.y=10.7;pillar.add(cap);pillar.position.set(x,0,-22-(i%2)*5);scene.add(pillar);cameraBlockers.push(pillar);}
+ for(let side of [-1,1]){for(let i=0;i<9;i++){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.6,7,7),mat('#493b2d'));trunk.position.set(side*(24+(i%3)*5),3,-35+i*9);trunk.castShadow=true;scene.add(trunk);cameraBlockers.push(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(3.2,1),moss);crown.position.set(trunk.position.x,7.5,trunk.position.z);crown.castShadow=true;scene.add(crown);cameraBlockers.push(crown);}}
+ for(let i=0;i<34;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.4+Math.random()*2,1+Math.random()*2,1.5+Math.random()*2),i%3?stone:moss);b.position.set((Math.random()-.5)*78,.4+Math.random(),(Math.random()-.5)*78);b.rotation.y=Math.random()*2;b.castShadow=true;b.receiveShadow=true;scene.add(b);cameraBlockers.push(b);}
  for(let i=0;i<12;i++){const rune=new THREE.Mesh(new THREE.BoxGeometry(.12,1.6,.12),new THREE.MeshBasicMaterial({color:'#64dfff'}));rune.position.set(-30+i*5,.9,-15);scene.add(rune);}
+ const cameraBlockers=[];
  const crystals=[];
  const crystalMat=new THREE.MeshPhysicalMaterial({color:'#71e5ff',metalness:.18,roughness:.12,transmission:.12,thickness:.5,emissive:'#126c91',emissiveIntensity:1.25});
  const spots=[[-17,1.5,8],[18,1.5,2],[-23,1.5,-15],[22,1.5,-26],[0,1.5,-38]];
@@ -64,7 +65,7 @@ export function createWorld(engine){
   h.position.set(-24+i*12,.02,-4-(i%2)*12);h.receiveShadow=true;scene.add(h);hazards.push(h);
  }
  return {
-  crystals,exit,hazards,
+  crystals,exit,hazards,cameraBlockers,
   update(dt,player){
    waterMaterial.uniforms.uTime.value+=dt;
    for(const c of crystals){if(c.visible){c.rotation.y+=dt*1.3;c.position.y=c.userData.baseY+Math.sin(performance.now()*.002+c.position.x)*.18;}}
