@@ -19,7 +19,7 @@ export function createPlayer(engine,world){
   if(input.jump&&onGround){vy=7.5;onGround=false}
   vy-=18*dt;group.position.y+=vy*dt;
   if(group.position.y<0){group.position.y=0;vy=0;onGround=true}
-  group.position.x=THREE.MathUtils.clamp(group.position.x,-39,39);group.position.z=THREE.MathUtils.clamp(group.position.z,-42,30);
+  group.position.x=THREE.MathUtils.clamp(group.position.x,-39,39);group.position.z=THREE.MathUtils.clamp(group.position.z,-50,30);
   const target=new THREE.Vector3(group.position.x,group.position.y+2.2,group.position.z);
   const offset=new THREE.Vector3(Math.sin(yaw)*9,4.2+Math.sin(pitch)*5,Math.cos(yaw)*9);
   const desired=target.clone().add(offset);
