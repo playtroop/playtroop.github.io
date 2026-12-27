@@ -130,7 +130,7 @@ function makeLevel(n){
  return {players:[{element:0,x:70,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1},{element:1,x:125,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1}],plats,hazards,gems,exit:{x:1175,y:515,w:55,h:105},tick:0};
 }
 function launchLevel(n){
- level=n;lives=3;active=0;world=makeLevel(level);playing=true;paused=false;elapsed=0;
+ level=n;lives=3;active=onlineMode?onlineRole:0;world=makeLevel(level);playing=true;paused=false;elapsed=0;
  keys.left=keys.right=keys.jump=false;jumpBuffer[0]=jumpBuffer[1]=0;
  $("menu").style.display="none";$("result").style.display="none";$("pause").style.display="none";
  $("nextBtn").textContent="SONRAKİ BÖLÜM →";
@@ -158,8 +158,8 @@ function updateHud(){
  $("activeTag").textContent=active===0?"🔥 ATEŞ KONTROL EDİLİYOR":"💧 SU KONTROL EDİLİYOR";
  $("activeTag").style.borderColor=active===0?"#ff956b88":"#62ddff88";
 }
-function switchPlayer(){if(!playing||paused)return;active=1-active;updateHud();toast(active===0?"Ateş karakteri seçildi":"Su karakteri seçildi")}
-function setKey(k,v){if(!(k in keys))return;keys[k]=v;if(k==="jump"&&v)jumpBuffer[active]=.18}
+function switchPlayer(){if(!playing||paused||onlineMode)return;active=1-active;updateHud();toast(active===0?"Ateş karakteri seçildi":"Su karakteri seçildi")}
+function setKey(k,v){if(!(k in keys))return;keys[k]=v;if(k==="jump"&&v)jumpBuffer[onlineMode?onlineRole:active]=.18}
 function keyMap(e,down){
  const k=e.key.toLowerCase();
  if(["arrowleft","arrowright","arrowup"," ","tab","a","d","escape"].includes(k))e.preventDefault();
