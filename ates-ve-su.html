@@ -125,7 +125,7 @@ function keyMap(e,down){
  if(k==="d"||k==="arrowright")setKey("right",down);
  if(k==="w"||k==="arrowup"||k===" ")setKey("jump",down);
  if(down&&k==="tab")switchPlayer();
- if(down&&k==="escape"){if(playing){paused=!paused;$("pause").style.display=paused?"grid":"none";if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(paused?.07:.24,musicCtx.currentTime,.2);if(!paused){last=performance.now();raf=requestAnimationFrame(loop)}else cancelAnimationFrame(raf)}}
+ if(down&&k==="escape"){if(playing){paused=!paused;$("pause").style.display=paused?"grid":"none";if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(paused?.12:.42,musicCtx.currentTime,.2);if(!paused){last=performance.now();raf=requestAnimationFrame(loop)}else cancelAnimationFrame(raf)}}
 }
 window.addEventListener("keydown",e=>keyMap(e,true));window.addEventListener("keyup",e=>keyMap(e,false));
 window.addEventListener("blur",()=>{keys.left=keys.right=keys.jump=false});
@@ -143,7 +143,7 @@ const startButton=$("startBtn");
  startButton.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse"){e.preventDefault();e.stopPropagation();startGame()}});
  startButton.style.pointerEvents="auto";
 $("howBtn").onclick=()=>toast("Her karakter yalnızca kendi rengindeki havuzdan geçebilir. İki karakterin kristallerini topla ve ikisini de çıkışa götür.");
-$("resumeBtn").onclick=()=>{paused=false;$("pause").style.display="none";if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(musicEnabled?.24:0,musicCtx.currentTime,.2);last=performance.now();raf=requestAnimationFrame(loop)};
+$("resumeBtn").onclick=()=>{paused=false;$("pause").style.display="none";if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(musicEnabled?.42:0,musicCtx.currentTime,.2);last=performance.now();raf=requestAnimationFrame(loop)};
 $("nextBtn").onclick=()=>{if(lives<=0)retryLevel();else advanceLevel()};
 $("menuBtn").onclick=()=>{playing=false;$("result").style.display="none";$("menu").style.display="grid"};
 function respawn(p){p.x=p===world.players[0]?70:125;p.y=558;p.vx=0;p.vy=0;p.ground=false}
@@ -192,27 +192,62 @@ function update(dt){
 function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function glow(x,y,r,c){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"#00000000");ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
 function background(t){
- // Sinematik tapınak: derin gökyüzü, uzak dağlar, sis ve katmanlı taş mimari
- const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#071326");sky.addColorStop(.42,"#172b49");sky.addColorStop(.76,"#25344a");sky.addColorStop(1,"#0a1422");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- const moonX=1020,moonY=155;glow(moonX,moonY,260,"#5abde933");
- const moon=ctx.createRadialGradient(moonX-18,moonY-20,4,moonX,moonY,72);moon.addColorStop(0,"#f5ffff");moon.addColorStop(.45,"#9bdfff");moon.addColorStop(1,"#39749b00");ctx.fillStyle=moon;ctx.beginPath();ctx.arc(moonX,moonY,72,0,Math.PI*2);ctx.fill();
- // Uzak dağ silüetleri
- for(let layer=0;layer<3;layer++){ctx.beginPath();ctx.moveTo(0,430+layer*35);for(let x=0;x<=W;x+=80){const y=360+layer*42+Math.sin(x*.008+layer*2)*32+Math.sin(x*.019+layer)*17;ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=["#172943","#13243a","#101e31"][layer];ctx.fill()}
- // Sis şeritleri
- for(let i=0;i<5;i++){const x=((t*.012*(i%2?1:-1)+i*330)%(W+500))-250;const mist=ctx.createRadialGradient(x,490+i*25,4,x,490+i*25,210);mist.addColorStop(0,"#9ed7e51a");mist.addColorStop(1,"#9ed7e500");ctx.fillStyle=mist;ctx.fillRect(x-220,400+i*15,440,170)}
- // Tapınak duvarı ve dev kemerler
- for(let i=0;i<7;i++){const x=i*205-55;const depth=i%2;ctx.fillStyle=depth?"#1b2c43":"#233750";ctx.fillRect(x,205,118,420);ctx.fillStyle="#344d68";ctx.fillRect(x-12,196,142,20);
-  ctx.fillStyle="#0a1729";ctx.beginPath();ctx.arc(x+59,208,59,Math.PI,0);ctx.fill();ctx.fillRect(x+5,208,108,210);
-  ctx.strokeStyle="#8ca8c155";ctx.lineWidth=4;ctx.strokeRect(x+12,260,94,290);
-  ctx.strokeStyle="#b6c6d444";ctx.lineWidth=2;for(let y=280;y<560;y+=58){ctx.beginPath();ctx.moveTo(x+17,y);ctx.lineTo(x+101,y);ctx.stroke()}
-  // Oyma taş başlıkları
-  ctx.fillStyle="#60758c";ctx.fillRect(x-16,194,150,9);ctx.fillStyle="#0b1a2b";ctx.fillRect(x+25,225,68,6);
+ // Yeni sahne: sütunsuz, sıcak gün batımında yemyeşil kayıp tapınak vadisi.
+ const sky=ctx.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,"#ffb56b");sky.addColorStop(.34,"#e97859");sky.addColorStop(.66,"#5b5260");sky.addColorStop(1,"#142c32");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // Gün batımı ve ışık halesi
+ const sunX=970,sunY=190;
+ glow(sunX,sunY,300,"#ffb45b55");
+ const sun=ctx.createRadialGradient(sunX-18,sunY-18,5,sunX,sunY,92);
+ sun.addColorStop(0,"#fff4c5");sun.addColorStop(.62,"#ffd18a");sun.addColorStop(1,"#ff9c6500");
+ ctx.fillStyle=sun;ctx.beginPath();ctx.arc(sunX,sunY,92,0,Math.PI*2);ctx.fill();
+ // Uzak orman tepeleri
+ for(let layer=0;layer<4;layer++){
+  ctx.beginPath();ctx.moveTo(0,430+layer*34);
+  for(let x=0;x<=W;x+=55){const y=330+layer*42+Math.sin(x*.009+layer*1.8)*35+Math.sin(x*.022+layer)*17;ctx.lineTo(x,y)}
+  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
+  ctx.fillStyle=["#52634e","#354f43","#243f39","#18332f"][layer];ctx.fill();
  }
- // Ön planda dev sütunlar ve mavi runeler
- for(let i=0;i<6;i++){const x=i*260+22;const g=ctx.createLinearGradient(x,0,x+44,0);g.addColorStop(0,"#172a40");g.addColorStop(.35,"#71859a");g.addColorStop(.55,"#344c65");g.addColorStop(1,"#101e30");ctx.fillStyle=g;ctx.fillRect(x,280,42,345);ctx.fillStyle="#8799aa";ctx.fillRect(x-9,270,60,13);ctx.fillRect(x-13,615,68,16);
-  ctx.strokeStyle="#6ee7ff66";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+21,335);ctx.lineTo(x+21,560);ctx.stroke();for(let y=360;y<550;y+=48){ctx.beginPath();ctx.moveTo(x+13,y);ctx.lineTo(x+29,y-12);ctx.lineTo(x+13,y-24);ctx.stroke()}glow(x+21,430,48,"#55d9ff17")}
- // Uçuşan ateş böcekleri
- for(let i=0;i<32;i++){const x=(i*137+Math.sin(t*.0005+i)*30)%W,y=180+(i*71+t*.018*(i%3+1))%430;const c=i%3===0?"#ffb875":"#9deaff";ctx.globalAlpha=.25+.45*(.5+.5*Math.sin(t*.003+i));ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,1.3+i%2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ // Uzak şelaleler, kaya terasları
+ for(let side=0;side<2;side++){
+  const x=side?1080:125,w=side?72:90;
+  ctx.fillStyle="#273e39";ctx.beginPath();ctx.moveTo(x-70,300);ctx.lineTo(x+20,250);ctx.lineTo(x+w+60,315);ctx.lineTo(x+w+35,510);ctx.lineTo(x-55,510);ctx.closePath();ctx.fill();
+  const water=ctx.createLinearGradient(x,0,x+w,0);water.addColorStop(0,"#77e3d477");water.addColorStop(.5,"#c2fff0aa");water.addColorStop(1,"#53b9ad66");
+  ctx.fillStyle=water;ctx.fillRect(x,305,w,205);
+  ctx.globalAlpha=.35;for(let k=0;k<8;k++){const wx=x+8+k*10+Math.sin(t*.003+k)*4;ctx.strokeStyle="#e3fff0";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(wx,315);ctx.bezierCurveTo(wx-8,370,wx+9,425,wx,500);ctx.stroke()}ctx.globalAlpha=1;
+  ctx.fillStyle="#b7e9cf55";ctx.beginPath();ctx.ellipse(x+w/2,510,w*.9,13,0,0,Math.PI*2);ctx.fill();
+ }
+ // Eski tapınağın kırık, alçak taş duvarları ve kemerli kapısı (sütun yok)
+ ctx.fillStyle="#4b5147";ctx.beginPath();ctx.moveTo(330,500);ctx.lineTo(350,330);ctx.lineTo(470,290);ctx.lineTo(555,330);ctx.lineTo(555,500);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#263d38";ctx.beginPath();ctx.moveTo(405,500);ctx.lineTo(405,385);ctx.quadraticCurveTo(445,315,485,385);ctx.lineTo(485,500);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#d5a87888";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(330,500);ctx.lineTo(350,330);ctx.lineTo(470,290);ctx.lineTo(555,330);ctx.lineTo(555,500);ctx.stroke();
+ // Kırık taş bloklar, sarmaşıklar
+ for(let i=0;i<11;i++){
+  const x=35+i*118+(i%2)*24,y=495+(i%3)*20;
+  ctx.fillStyle=i%2?"#6e7056":"#858064";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+65,y-8);ctx.lineTo(x+78,y+20);ctx.lineTo(x+8,y+28);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#b7a17a88";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+10,y+4);ctx.lineTo(x+53,y+1);ctx.stroke();
+ }
+ // Üst kenarlardan sarkan tropik yapraklar
+ for(let side=0;side<2;side++){
+  ctx.save();if(side){ctx.translate(W,0);ctx.scale(-1,1)}
+  ctx.fillStyle="#173d32";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(390,0);ctx.quadraticCurveTo(330,90,245,70);ctx.quadraticCurveTo(160,145,80,95);ctx.closePath();ctx.fill();
+  for(let i=0;i<13;i++){const x=18+i*27,y=15+(i%4)*13;ctx.strokeStyle=i%2?"#72a65d":"#a4b86b";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+35,y+35,x+20,y+95+(i%3)*18);ctx.stroke();ctx.fillStyle=i%2?"#397b4b":"#6c9852";ctx.beginPath();ctx.ellipse(x+20,y+72+(i%3)*15,9,30,-.45,0,Math.PI*2);ctx.fill()}
+  ctx.restore();
+ }
+ // Sıcak ışık huzmeleri
+ ctx.save();ctx.globalCompositeOperation="screen";
+ for(let i=0;i<5;i++){const x=760+i*75;ctx.fillStyle="#ffd79a12";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+42,0);ctx.lineTo(x-110,520);ctx.lineTo(x-160,520);ctx.closePath();ctx.fill()}
+ ctx.restore();
+ // Uçuşan renkli ateş böcekleri ve yaprak parçacıkları
+ for(let i=0;i<42;i++){
+  const x=(i*137+Math.sin(t*.0006+i)*38+W)%W;
+  const y=145+(i*67+t*.025*(i%3+1))%450;
+  const c=i%3===0?"#ffd37a":i%3===1?"#9df0ad":"#ffe8bd";
+  ctx.globalAlpha=.25+.55*(.5+.5*Math.sin(t*.004+i));ctx.fillStyle=c;
+  ctx.beginPath();ctx.arc(x,y,1.5+i%3,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=1;
 }
 function drawWorld(t){
  background(t);
@@ -280,26 +315,46 @@ function drawCharacter(p,i,t){
 function startMusic(){
  if(!musicEnabled)return;
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
- if(!musicCtx){musicCtx=new AC();musicMaster=musicCtx.createGain();musicMaster.gain.value=.24;musicMaster.connect(musicCtx.destination)}
+ if(!musicCtx){musicCtx=new AC();musicMaster=musicCtx.createGain();musicMaster.gain.value=.42;musicMaster.connect(musicCtx.destination)}
  if(musicCtx.state==="suspended")musicCtx.resume();
  if(musicTimer)return;
  musicStep=0;
- const chords=[[110,164.81,220],[98,146.83,196],[130.81,196,261.63],[87.31,130.81,174.61]];
- const melody=[440,523.25,659.25,523.25,392,493.88,587.33,493.88,349.23,440,523.25,440,392,493.88,587.33,659.25];
+ const melody=[659.25,783.99,987.77,783.99,587.33,659.25,783.99,1046.5,880,783.99,659.25,587.33,523.25,587.33,659.25,783.99];
+ const bass=[110,110,146.83,146.83,98,98,130.81,130.81];
  const note=(freq,duration,vol,type,when)=>{
   const osc=musicCtx.createOscillator(),gain=musicCtx.createGain(),filter=musicCtx.createBiquadFilter();
-  osc.type=type;osc.frequency.setValueAtTime(freq,when);filter.type="lowpass";filter.frequency.setValueAtTime(type==="sine"?900:1800,when);
-  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(vol,when+.035);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
-  osc.connect(filter);filter.connect(gain);gain.connect(musicMaster);osc.start(when);osc.stop(when+duration+.04);
+  osc.type=type;osc.frequency.setValueAtTime(freq,when);
+  filter.type="lowpass";filter.frequency.setValueAtTime(type==="square"?2600:3200,when);
+  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(vol,when+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  osc.connect(filter);filter.connect(gain);gain.connect(musicMaster);osc.start(when);osc.stop(when+duration+.025);
+ };
+ const kick=when=>{
+  const o=musicCtx.createOscillator(),g=musicCtx.createGain();o.type="sine";
+  o.frequency.setValueAtTime(145,when);o.frequency.exponentialRampToValueAtTime(48,when+.13);
+  g.gain.setValueAtTime(.24,when);g.gain.exponentialRampToValueAtTime(.0001,when+.16);
+  o.connect(g);g.connect(musicMaster);o.start(when);o.stop(when+.17);
+ };
+ const noiseHit=(when,vol,duration)=>{
+  const length=Math.ceil(musicCtx.sampleRate*duration),buffer=musicCtx.createBuffer(1,length,musicCtx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+  const src=musicCtx.createBufferSource(),g=musicCtx.createGain(),filter=musicCtx.createBiquadFilter();
+  src.buffer=buffer;filter.type="highpass";filter.frequency.value=vol>.07?1000:6500;
+  g.gain.setValueAtTime(vol,when);g.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  src.connect(filter);filter.connect(g);g.connect(musicMaster);src.start(when);src.stop(when+duration);
  };
  const tick=()=>{
-  if(!musicCtx||!musicEnabled)return;const now=musicCtx.currentTime+.04,bar=Math.floor(musicStep/4)%4,beat=musicStep%4;
-  if(beat===0){const ch=chords[bar];note(ch[0],2.2,.075,"sine",now);note(ch[1],2.0,.035,"triangle",now);note(ch[2],1.8,.025,"sine",now)}
-  note(melody[musicStep%melody.length],.48,.022,"triangle",now);
-  if(beat===0||beat===2)note(chords[bar][0]/2,.72,.045,"sine",now);
+  if(!musicCtx||!musicEnabled)return;
+  const now=musicCtx.currentTime+.025,step=musicStep%16;
+  if(step%4===0)kick(now);
+  if(step%8===4)noiseHit(now,.105,.16);
+  noiseHit(now,.026,.035);
+  if(step%2===0)note(bass[(musicStep>>1)%bass.length],.19,.115,"triangle",now);
+  note(melody[step],.19,.085,"square",now);
+  if(step===0||step===8)note(melody[step]*.5,.34,.055,"triangle",now);
   musicStep++;
  };
- tick();musicTimer=setInterval(tick,620);
+ tick();musicTimer=setInterval(tick,240);
 }
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(0,musicCtx.currentTime,.18)}
 function loop(now){if(!playing||paused)return;const dt=Math.min(.032,(now-last)/1000||0);last=now;update(dt);drawWorld(now);raf=requestAnimationFrame(loop)}
