@@ -17,7 +17,7 @@ body{display:grid;place-items:center}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .topbar{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(9px,1.5vw,18px);pointer-events:none}
 .brand{font-size:clamp(10px,1.3vw,15px);font-weight:900;letter-spacing:2px;text-shadow:0 2px 12px #000}.brand b{color:#ff9b61}
-.hud{display:flex;gap:7px;align-items:center}.chip{padding:7px 11px;border:1px solid #ffffff25;border-radius:999px;background:#07111dcc;backdrop-filter:blur(10px);font-size:clamp(9px,1.1vw,13px);font-weight:800}.chip strong{color:var(--gold)}
+.hud{display:flex;gap:7px;align-items:center}.musicBtn{pointer-events:auto;border:1px solid #ffffff35;border-radius:999px;padding:7px 11px;background:#07111ddd;color:#f7fbff;font:800 11px Outfit;cursor:pointer;backdrop-filter:blur(10px)}.musicBtn:active{transform:scale(.96)}.chip{padding:7px 11px;border:1px solid #ffffff25;border-radius:999px;background:#07111dcc;backdrop-filter:blur(10px);font-size:clamp(9px,1.1vw,13px);font-weight:800}.chip strong{color:var(--gold)}
 #back{position:absolute;z-index:8;top:clamp(9px,1.4vw,16px);left:clamp(9px,1.4vw,16px);text-decoration:none;color:#fff;font-size:12px;font-weight:800;padding:8px 11px;border-radius:10px;border:1px solid #ffffff30;background:#07111dcc}
 #topBrand{margin-left:90px}
 #menu,#result,#pause{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:linear-gradient(130deg,#070d1bdc,#111a2dcc 60%,#080d19eF);backdrop-filter:blur(9px)}
@@ -45,7 +45,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div id="gameShell">
 <canvas id="game" width="1280" height="720"></canvas>
 <a id="back" href="./">← PLAYTROOP</a>
-<div class="topbar"><div id="topBrand" class="brand">PLAY<b>TROOP</b> <span style="color:#9fb0c5">/ TEMPLE RUNES</span></div><div class="hud"><div class="chip">BÖLÜM <strong id="levelNo">01</strong></div><div class="chip">KRİSTAL <strong id="gemCount">0/6</strong></div><div class="chip">♥ <strong id="lives">3</strong></div></div></div>
+<div class="topbar"><div id="topBrand" class="brand">PLAY<b>TROOP</b> <span style="color:#9fb0c5">/ TEMPLE RUNES</span></div><div class="hud"><div class="chip">BÖLÜM <strong id="levelNo">01</strong></div><div class="chip">KRİSTAL <strong id="gemCount">0/6</strong></div><div class="chip">♥ <strong id="lives">3</strong></div><button class="musicBtn" id="musicBtn" type="button">♫ MÜZİK AÇIK</button></div></div>
 <div id="activeTag">🔥 ATEŞ KONTROL EDİLİYOR</div>
 <div id="mobileControls">
  <div class="pad"><button class="ctrl" data-key="left" aria-label="Sola git">◀</button><button class="ctrl" data-key="right" aria-label="Sağa git">▶</button></div>
@@ -63,7 +63,7 @@ const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("
 const W=1280,H=720;\n// Altı farklı tapınak düzeni; son bölüm en zorlu parkurdur.
 let level=1,lives=3,active=0,playing=false,paused=false,last=0,raf=0,toastTimer=0,elapsed=0;
 const keys={left:false,right:false,jump:false},jumpBuffer=[0,0];
-let world=null;
+let world=null;\nlet musicEnabled=true,musicCtx=null,musicMaster=null,musicTimer=null,musicStep=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1600)}
 function layout(){
@@ -106,7 +106,7 @@ function keyMap(e,down){
  if(k==="d"||k==="arrowright")setKey("right",down);
  if(k==="w"||k==="arrowup"||k===" ")setKey("jump",down);
  if(down&&k==="tab")switchPlayer();
- if(down&&k==="escape"){if(playing){paused=!paused;$("pause").style.display=paused?"grid":"none";if(!paused){last=performance.now();raf=requestAnimationFrame(loop)}else cancelAnimationFrame(raf)}}
+ if(down&&k==="escape"){if(playing){paused=!paused;$("pause").style.display=paused?"grid":"none";if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(paused?.07:.24,musicCtx.currentTime,.2);if(!paused){last=performance.now();raf=requestAnimationFrame(loop)}else cancelAnimationFrame(raf)}}
 }
 window.addEventListener("keydown",e=>keyMap(e,true));window.addEventListener("keyup",e=>keyMap(e,false));
 window.addEventListener("blur",()=>{keys.left=keys.right=keys.jump=false});
@@ -117,10 +117,10 @@ document.querySelectorAll("#mobileControls [data-key]").forEach(btn=>{
  btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("lostpointercapture",up);
  btn.addEventListener("contextmenu",e=>e.preventDefault());
 });
-$("switchBtn").addEventListener("click",switchPlayer);
+$("switchBtn").addEventListener("click",switchPlayer);\n$("musicBtn").addEventListener("click",()=>{musicEnabled=!musicEnabled;if(musicEnabled)startMusic();else stopMusic();$("musicBtn").textContent=musicEnabled?"♫ MÜZİK AÇIK":"♫ MÜZİK KAPALI";});
 $("startBtn").onclick=startGame;
 $("howBtn").onclick=()=>toast("Her karakter yalnızca kendi rengindeki havuzdan geçebilir. İki karakterin kristallerini topla ve ikisini de çıkışa götür.");
-$("resumeBtn").onclick=()=>{paused=false;$("pause").style.display="none";last=performance.now();raf=requestAnimationFrame(loop)};
+$("resumeBtn").onclick=()=>{paused=false;$("pause").style.display="none";if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(musicEnabled?.24:0,musicCtx.currentTime,.2);last=performance.now();raf=requestAnimationFrame(loop)};
 $("nextBtn").onclick=()=>{level++;lives=3;active=0;world=makeLevel(level);$("result").style.display="none";updateHud();last=performance.now();raf=requestAnimationFrame(loop)};
 $("menuBtn").onclick=()=>{playing=false;$("result").style.display="none";$("menu").style.display="grid"};
 function respawn(p){p.x=p===world.players[0]?70:125;p.y=558;p.vx=0;p.vy=0;p.ground=false}
@@ -163,45 +163,116 @@ function update(dt){
 function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function glow(x,y,r,c){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"#00000000");ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
 function background(t){
- const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#111c3b");grad.addColorStop(.48,"#1b3150");grad.addColorStop(1,"#101b2d");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
- glow(250,150,360,"#ff8d5a22");glow(1030,160,420,"#4bd9ff20");
- for(let i=0;i<18;i++){const x=(i*97+Math.sin(t*.0002+i)*15)%W;ctx.fillStyle=i%2?"#91b9d522":"#ffd58c22";ctx.beginPath();ctx.arc(x,(i*61+t*.012*(i%3+1))%580,1.5+i%3,0,Math.PI*2);ctx.fill()}
- // stylized monumental arches
- for(let i=0;i<6;i++){const x=i*250-70;ctx.fillStyle="#263653";ctx.fillRect(x,205,96,420);ctx.fillStyle="#405675";ctx.fillRect(x-13,194,122,17);ctx.fillStyle="#17263d";ctx.beginPath();ctx.arc(x+48,205,48,Math.PI,0);ctx.fill();ctx.fillRect(x+8,205,80,220);ctx.strokeStyle="#7b92ac55";ctx.lineWidth=3;ctx.strokeRect(x+13,250,70,300);for(let y=270;y<560;y+=55){ctx.fillStyle="#9eb5c522";ctx.fillRect(x+22,y,52,3)}}
- // glowing runic columns
- for(let i=0;i<7;i++){const x=i*205+15;rounded(x,300,15,310,5,"#61728a","#9fb4c7");rounded(x-8,290,31,13,4,"#9aaec0");ctx.fillStyle="#6bdfff88";ctx.fillRect(x+5,340,4,140);glow(x+7,410,25,"#55d9ff20")}
+ // Sinematik tapınak: derin gökyüzü, uzak dağlar, sis ve katmanlı taş mimari
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#071326");sky.addColorStop(.42,"#172b49");sky.addColorStop(.76,"#25344a");sky.addColorStop(1,"#0a1422");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ const moonX=1020,moonY=155;glow(moonX,moonY,260,"#5abde933");
+ const moon=ctx.createRadialGradient(moonX-18,moonY-20,4,moonX,moonY,72);moon.addColorStop(0,"#f5ffff");moon.addColorStop(.45,"#9bdfff");moon.addColorStop(1,"#39749b00");ctx.fillStyle=moon;ctx.beginPath();ctx.arc(moonX,moonY,72,0,Math.PI*2);ctx.fill();
+ // Uzak dağ silüetleri
+ for(let layer=0;layer<3;layer++){ctx.beginPath();ctx.moveTo(0,430+layer*35);for(let x=0;x<=W;x+=80){const y=360+layer*42+Math.sin(x*.008+layer*2)*32+Math.sin(x*.019+layer)*17;ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=["#172943","#13243a","#101e31"][layer];ctx.fill()}
+ // Sis şeritleri
+ for(let i=0;i<5;i++){const x=((t*.012*(i%2?1:-1)+i*330)%(W+500))-250;const mist=ctx.createRadialGradient(x,490+i*25,4,x,490+i*25,210);mist.addColorStop(0,"#9ed7e51a");mist.addColorStop(1,"#9ed7e500");ctx.fillStyle=mist;ctx.fillRect(x-220,400+i*15,440,170)}
+ // Tapınak duvarı ve dev kemerler
+ for(let i=0;i<7;i++){const x=i*205-55;const depth=i%2;ctx.fillStyle=depth?"#1b2c43":"#233750";ctx.fillRect(x,205,118,420);ctx.fillStyle="#344d68";ctx.fillRect(x-12,196,142,20);
+  ctx.fillStyle="#0a1729";ctx.beginPath();ctx.arc(x+59,208,59,Math.PI,0);ctx.fill();ctx.fillRect(x+5,208,108,210);
+  ctx.strokeStyle="#8ca8c155";ctx.lineWidth=4;ctx.strokeRect(x+12,260,94,290);
+  ctx.strokeStyle="#b6c6d444";ctx.lineWidth=2;for(let y=280;y<560;y+=58){ctx.beginPath();ctx.moveTo(x+17,y);ctx.lineTo(x+101,y);ctx.stroke()}
+  // Oyma taş başlıkları
+  ctx.fillStyle="#60758c";ctx.fillRect(x-16,194,150,9);ctx.fillStyle="#0b1a2b";ctx.fillRect(x+25,225,68,6);
+ }
+ // Ön planda dev sütunlar ve mavi runeler
+ for(let i=0;i<6;i++){const x=i*260+22;const g=ctx.createLinearGradient(x,0,x+44,0);g.addColorStop(0,"#172a40");g.addColorStop(.35,"#71859a");g.addColorStop(.55,"#344c65");g.addColorStop(1,"#101e30");ctx.fillStyle=g;ctx.fillRect(x,280,42,345);ctx.fillStyle="#8799aa";ctx.fillRect(x-9,270,60,13);ctx.fillRect(x-13,615,68,16);
+  ctx.strokeStyle="#6ee7ff66";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+21,335);ctx.lineTo(x+21,560);ctx.stroke();for(let y=360;y<550;y+=48){ctx.beginPath();ctx.moveTo(x+13,y);ctx.lineTo(x+29,y-12);ctx.lineTo(x+13,y-24);ctx.stroke()}glow(x+21,430,48,"#55d9ff17")}
+ // Uçuşan ateş böcekleri
+ for(let i=0;i<32;i++){const x=(i*137+Math.sin(t*.0005+i)*30)%W,y=180+(i*71+t*.018*(i%3+1))%430;const c=i%3===0?"#ffb875":"#9deaff";ctx.globalAlpha=.25+.45*(.5+.5*Math.sin(t*.003+i));ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,1.3+i%2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
 }
 function drawWorld(t){
  background(t);
- // platforms
- for(const pl of world.plats){const gr=ctx.createLinearGradient(0,pl.y,0,pl.y+pl.h);gr.addColorStop(0,"#b8c6d8");gr.addColorStop(.16,"#667f9e");gr.addColorStop(1,"#263952");rounded(pl.x,pl.y,pl.w,pl.h,7,gr,"#d5e1ef");ctx.fillStyle="#e6c88e";ctx.fillRect(pl.x+5,pl.y+3,pl.w-10,3);for(let x=pl.x+20;x<pl.x+pl.w-10;x+=42){ctx.fillStyle="#172b43";ctx.fillRect(x,pl.y+10,18,3)}}
- // pools
- for(const h of world.hazards){const fire=h.type===0;const c=fire?"#ff713f":"#35c9ff";const g=ctx.createLinearGradient(0,h.y,0,h.y+h.h);g.addColorStop(0,fire?"#ffb34e":"#a3f6ff");g.addColorStop(.3,c);g.addColorStop(1,fire?"#871f36":"#145a9b");ctx.fillStyle=g;ctx.fillRect(h.x,h.y,h.w,h.h);glow(h.x+h.w/2,h.y+5,65,c+"66");for(let x=h.x+8;x<h.x+h.w-5;x+=22){ctx.fillStyle="#ffffff99";ctx.beginPath();ctx.ellipse(x,h.y+5+Math.sin(t*.006+x)*3,8,2,0,0,Math.PI*2);ctx.fill()}}
- // gems
- for(const g of world.gems){if(g.taken)continue;const c=g.type===0?"#ff9a66":"#69e6ff";glow(g.x,g.y,45,c+"66");ctx.save();ctx.translate(g.x,g.y+Math.sin(t*.004+g.phase)*5);ctx.rotate(Math.PI/4);const gg=ctx.createLinearGradient(-13,-16,13,16);gg.addColorStop(0,"#fff");gg.addColorStop(.35,c);gg.addColorStop(1,g.type===0?"#b33b38":"#1469a7");ctx.fillStyle=gg;ctx.shadowColor=c;ctx.shadowBlur=18;ctx.fillRect(-12,-12,24,24);ctx.restore()}
- // exit portal
- const open=world.gems.every(g=>g.taken);glow(1200,560,open?110:55,open?"#ffe18b77":"#6b7b9955");ctx.strokeStyle=open?"#ffe4a0":"#657b9a";ctx.lineWidth=9;ctx.beginPath();ctx.ellipse(1200,566,30,54,0,Math.PI,Math.PI*2);ctx.stroke();ctx.fillStyle=open?"#ffe5a0":"#8396b1";ctx.font="800 13px Outfit";ctx.textAlign="center";ctx.fillText(open?"ÇIKIŞ AÇIK":"KİLİTLİ",1200,635);
+ // Zemin altındaki derinlik ve platformların taş işçiliği
+ for(const pl of world.plats){
+  ctx.save();ctx.shadowColor="#000";ctx.shadowBlur=16;ctx.shadowOffsetY=9;
+  const stone=ctx.createLinearGradient(0,pl.y,0,pl.y+pl.h+10);stone.addColorStop(0,"#d2d5ce");stone.addColorStop(.12,"#788a91");stone.addColorStop(.48,"#465b6d");stone.addColorStop(1,"#1b2b40");
+  rounded(pl.x,pl.y,pl.w,pl.h+8,5,stone,"#c1d0d2");ctx.restore();
+  const top=ctx.createLinearGradient(0,pl.y,0,pl.y+8);top.addColorStop(0,"#fff1c9");top.addColorStop(1,"#9c9c87");ctx.fillStyle=top;ctx.fillRect(pl.x+3,pl.y+2,pl.w-6,6);
+  for(let x=pl.x+14;x<pl.x+pl.w-8;x+=48){ctx.strokeStyle="#d1d5ce44";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,pl.y+12);ctx.lineTo(x,pl.y+pl.h+5);ctx.stroke();ctx.fillStyle="#172b3b88";ctx.fillRect(x+9,pl.y+20,22,2)}
+  ctx.strokeStyle="#f3dba055";ctx.lineWidth=1;ctx.strokeRect(pl.x+8,pl.y+10,pl.w-16,pl.h-1);
+ }
+ // Element havuzları: katmanlı, hareketli ve ışık saçan yüzey
+ for(const h of world.hazards){const fire=h.type===0,c=fire?"#ff623d":"#25bdec";
+  ctx.save();ctx.shadowColor=c;ctx.shadowBlur=28;
+  const liquid=ctx.createLinearGradient(0,h.y,0,h.y+h.h);liquid.addColorStop(0,fire?"#ffe2a0":"#d8fbff");liquid.addColorStop(.16,fire?"#ff9b42":"#65e7ff");liquid.addColorStop(.58,c);liquid.addColorStop(1,fire?"#741d35":"#104b86");
+  ctx.fillStyle=liquid;ctx.beginPath();ctx.moveTo(h.x,h.y+8);for(let x=0;x<=h.w;x+=12)ctx.lineTo(h.x+x,h.y+6+Math.sin(t*.006+x*.075)*3);ctx.lineTo(h.x+h.w,h.y+h.h);ctx.lineTo(h.x,h.y+h.h);ctx.closePath();ctx.fill();ctx.restore();
+  for(let j=0;j<4;j++){const bx=h.x+((t*.055+j*37)%(h.w+18));const by=h.y+14+Math.sin(t*.003+j*2)*8;ctx.strokeStyle=fire?"#ffd39a88":"#d5fbff99";ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,3+j%2,0,Math.PI*1.7);ctx.stroke()}
+  glow(h.x+h.w/2,h.y+3,75,c+"55");
+ }
+ // Kristaller: çok yüzeyli, parlak değerli taşlar
+ for(const g of world.gems){if(g.taken)continue;const fire=g.type===0,c=fire?"#ff9b62":"#6ee9ff",y=g.y+Math.sin(t*.0035+g.phase)*5;
+  glow(g.x,y,58,c+"55");ctx.save();ctx.translate(g.x,y);ctx.rotate(Math.sin(t*.0018+g.phase)*.16);
+  ctx.shadowColor=c;ctx.shadowBlur=24;ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(15,-7);ctx.lineTo(12,12);ctx.lineTo(0,20);ctx.lineTo(-12,12);ctx.lineTo(-15,-7);ctx.closePath();
+  const gem=ctx.createLinearGradient(-15,-18,15,18);gem.addColorStop(0,"#fff");gem.addColorStop(.24,c);gem.addColorStop(.7,fire?"#dc4d43":"#168bc0");gem.addColorStop(1,fire?"#77263d":"#10456f");ctx.fillStyle=gem;ctx.fill();ctx.shadowBlur=0;
+  ctx.strokeStyle="#ffffffbb";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(0,17);ctx.moveTo(-13,-7);ctx.lineTo(0,2);ctx.lineTo(13,-7);ctx.stroke();ctx.restore();
+ }
+ // Kapı: taş çerçeve, iç enerji halkaları ve kilit durumu
+ const open=world.gems.every(g=>g.taken),px=1200,py=565;glow(px,py,open?145:70,open?"#ffe4a077":"#6584a344");
+ ctx.save();ctx.lineWidth=18;ctx.strokeStyle="#253b52";ctx.beginPath();ctx.ellipse(px,py,38,58,0,Math.PI,Math.PI*2);ctx.stroke();ctx.lineWidth=8;ctx.strokeStyle=open?"#ffe2a0":"#71869b";ctx.beginPath();ctx.ellipse(px,py,34,54,0,Math.PI,Math.PI*2);ctx.stroke();
+ if(open){ctx.strokeStyle="#fff0c8";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py,27,46,0,t*.001,t*.001+Math.PI*1.6);ctx.stroke();ctx.fillStyle="#fff4d2";ctx.globalAlpha=.65;ctx.fillRect(px-19,py-3,38,45)}else{ctx.strokeStyle="#9baec2";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(px-12,py-8);ctx.lineTo(px+12,py-8);ctx.lineTo(px+12,py+16);ctx.lineTo(px-12,py+16);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.arc(px,py-8,9,Math.PI,0);ctx.stroke()}ctx.restore();
+ ctx.fillStyle=open?"#ffe8b1":"#a6b8cb";ctx.font="900 13px Outfit";ctx.textAlign="center";ctx.fillText(open?"PORTAL AÇIK":"MÜHÜRLÜ",px,640);
  world.players.forEach((p,i)=>drawCharacter(p,i,t));
 }
 function drawCharacter(p,i,t){
- const fire=i===0,c=fire?"#ff774e":"#55d9ff",dark=fire?"#b93b35":"#176d9f",x=p.x+p.w/2,y=p.y+p.h/2;
- glow(x,y,75,fire?"#ff714b55":"#4ddaff55");
+ const fire=i===0,c=fire?"#ff784d":"#43d7ff",dark=fire?"#a93634":"#125e91",x=p.x+p.w/2,y=p.y+p.h/2;
+ glow(x,y,88,fire?"#ff714b66":"#4ddaff66");
  ctx.save();ctx.translate(x,y);if(p.face<0)ctx.scale(-1,1);
- // soft aura ring
- ctx.strokeStyle=fire?"#ffb37b88":"#a1f1ff88";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,25,33,0,t*.0007,t*.0007+Math.PI*1.6);ctx.stroke();
- // legs
- const step=p.ground?Math.sin(t*.014+p.x*.04)*4:0;ctx.strokeStyle=dark;ctx.lineWidth=8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-8,15);ctx.lineTo(-9+step,25);ctx.moveTo(8,15);ctx.lineTo(9-step,25);ctx.stroke();
- // body
- const body=ctx.createLinearGradient(-13,-8,13,20);body.addColorStop(0,"#fff");body.addColorStop(.24,c);body.addColorStop(1,dark);rounded(-13,-9,26,29,10,body,"#ffffff99");
- // head
- const head=ctx.createRadialGradient(-6,-24,2,0,-18,18);head.addColorStop(0,"#fff");head.addColorStop(.45,fire?"#ffc49c":"#c4f8ff");head.addColorStop(1,c);ctx.fillStyle=head;ctx.shadowColor=c;ctx.shadowBlur=16;ctx.beginPath();ctx.arc(0,-19,16,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
- ctx.fillStyle="#17273c";ctx.beginPath();ctx.arc(-5,-20,2.2,0,Math.PI*2);ctx.arc(5,-20,2.2,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle="#24374a";ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,-13,4,.2,Math.PI-.2);ctx.stroke();
- if(fire){ctx.fillStyle="#ffb45e";ctx.beginPath();ctx.moveTo(-11,-29);ctx.quadraticCurveTo(-18,-48,-4,-49);ctx.quadraticCurveTo(-5,-39,5,-46);ctx.quadraticCurveTo(17,-38,10,-28);ctx.closePath();ctx.fill()}
- else{ctx.fillStyle="#85ecff";ctx.beginPath();ctx.moveTo(0,-49);ctx.bezierCurveTo(-18,-31,-12,-27,0,-30);ctx.bezierCurveTo(12,-27,18,-37,0,-49);ctx.fill()}
+ const step=p.ground?Math.sin(t*.014+p.x*.04)*4:0;
+ // Ayaklar ve metalik botlar
+ ctx.lineCap="round";ctx.strokeStyle=dark;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-8,13);ctx.lineTo(-10+step,24);ctx.moveTo(8,13);ctx.lineTo(10-step,24);ctx.stroke();
+ ctx.fillStyle=fire?"#ffd1a1":"#c7f7ff";rounded(-16,20,13,7,3,fire?"#e66a48":"#36a8d2","#ffffff99");rounded(3,20,13,7,3,fire?"#e66a48":"#36a8d2","#ffffff99");
+ // Gövde: katmanlı maceracı zırhı
+ const armor=ctx.createLinearGradient(-15,-12,15,18);armor.addColorStop(0,"#f4f2e8");armor.addColorStop(.22,c);armor.addColorStop(.65,dark);armor.addColorStop(1,"#101e31");
+ rounded(-14,-10,28,30,8,armor,"#e9f7ffcc");
+ ctx.fillStyle=fire?"#ffcf9c":"#c8f7ff";ctx.beginPath();ctx.moveTo(-8,-6);ctx.lineTo(0,4);ctx.lineTo(8,-6);ctx.lineTo(5,11);ctx.lineTo(-5,11);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#172a40";ctx.fillRect(-13,8,26,4);ctx.fillStyle="#f8d18a";ctx.fillRect(-3,7,6,6);
+ // Kollar ve omuz plakaları
+ ctx.strokeStyle=dark;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-12,-5);ctx.lineTo(-19,7);ctx.moveTo(12,-5);ctx.lineTo(19,7);ctx.stroke();
+ ctx.fillStyle=fire?"#ffb078":"#8cecff";ctx.beginPath();ctx.arc(-13,-7,5,0,Math.PI*2);ctx.arc(13,-7,5,0,Math.PI*2);ctx.fill();
+ // Başlık ve yüz
+ const head=ctx.createRadialGradient(-6,-25,2,0,-19,18);head.addColorStop(0,"#fff7e9");head.addColorStop(.45,fire?"#ffc49c":"#c4f8ff");head.addColorStop(1,c);
+ ctx.fillStyle=head;ctx.shadowColor=c;ctx.shadowBlur=17;ctx.beginPath();ctx.arc(0,-19,16,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ // Element başlığı
+ if(fire){ctx.fillStyle="#ffb45e";ctx.beginPath();ctx.moveTo(-13,-27);ctx.quadraticCurveTo(-22,-47,-7,-48);ctx.quadraticCurveTo(-8,-38,1,-48);ctx.quadraticCurveTo(18,-41,12,-26);ctx.closePath();ctx.fill();ctx.fillStyle="#ffe5a2";ctx.beginPath();ctx.moveTo(-5,-33);ctx.quadraticCurveTo(-8,-44,1,-43);ctx.lineTo(4,-31);ctx.fill()}
+ else{ctx.fillStyle="#a6f3ff";ctx.beginPath();ctx.moveTo(-13,-29);ctx.quadraticCurveTo(-20,-44,-8,-48);ctx.quadraticCurveTo(-5,-39,0,-51);ctx.quadraticCurveTo(5,-39,15,-44);ctx.quadraticCurveTo(19,-30,8,-27);ctx.closePath();ctx.fill();ctx.strokeStyle="#efffff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-32);ctx.quadraticCurveTo(0,-38,11,-32);ctx.stroke()}
+ // Gözler ve yüz ifadesi
+ ctx.fillStyle="#17283b";ctx.beginPath();ctx.arc(-5,-20,2.3,0,Math.PI*2);ctx.arc(5,-20,2.3,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#26394b";ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,-13,4,.15,Math.PI-.15);ctx.stroke();
+ // Aktif karakter halkası
+ ctx.strokeStyle=fire?"#ffd1a0aa":"#b4f6ffbb";ctx.lineWidth=2;ctx.setLineDash([4,5]);ctx.beginPath();ctx.ellipse(0,0,25,35,t*.0004,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
  ctx.restore();
- if(i===active){ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(p.x-7,p.y-8,p.w+14,p.h+16);ctx.setLineDash([])}
+ if(i===active){ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(p.x-8,p.y-9,p.w+16,p.h+18);ctx.setLineDash([])}
 }
+function startMusic(){
+ if(!musicEnabled)return;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ if(!musicCtx){musicCtx=new AC();musicMaster=musicCtx.createGain();musicMaster.gain.value=.24;musicMaster.connect(musicCtx.destination)}
+ if(musicCtx.state==="suspended")musicCtx.resume();
+ if(musicTimer)return;
+ musicStep=0;
+ const chords=[[110,164.81,220],[98,146.83,196],[130.81,196,261.63],[87.31,130.81,174.61]];
+ const melody=[440,523.25,659.25,523.25,392,493.88,587.33,493.88,349.23,440,523.25,440,392,493.88,587.33,659.25];
+ const note=(freq,duration,vol,type,when)=>{
+  const osc=musicCtx.createOscillator(),gain=musicCtx.createGain(),filter=musicCtx.createBiquadFilter();
+  osc.type=type;osc.frequency.setValueAtTime(freq,when);filter.type="lowpass";filter.frequency.setValueAtTime(type==="sine"?900:1800,when);
+  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(vol,when+.035);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  osc.connect(filter);filter.connect(gain);gain.connect(musicMaster);osc.start(when);osc.stop(when+duration+.04);
+ };
+ const tick=()=>{
+  if(!musicCtx||!musicEnabled)return;const now=musicCtx.currentTime+.04,bar=Math.floor(musicStep/4)%4,beat=musicStep%4;
+  if(beat===0){const ch=chords[bar];note(ch[0],2.2,.075,"sine",now);note(ch[1],2.0,.035,"triangle",now);note(ch[2],1.8,.025,"sine",now)}
+  note(melody[musicStep%melody.length],.48,.022,"triangle",now);
+  if(beat===0||beat===2)note(chords[bar][0]/2,.72,.045,"sine",now);
+  musicStep++;
+ };
+ tick();musicTimer=setInterval(tick,620);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(musicMaster&&musicCtx)musicMaster.gain.setTargetAtTime(0,musicCtx.currentTime,.18)}
 function loop(now){if(!playing||paused)return;const dt=Math.min(.032,(now-last)/1000||0);last=now;update(dt);drawWorld(now);raf=requestAnimationFrame(loop)}
 // static scene while menu is open
 world=makeLevel(1);drawWorld(0);
