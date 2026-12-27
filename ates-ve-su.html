@@ -34,7 +34,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <body>
 <div id="shell">
 <canvas id="game" width="1280" height="720" aria-label="Ateş ve Su oyun alanı"></canvas>
-<div class="top"><div class="brand">PLAY<b>TROOP</b> <span style="color:#8faeb7">/ LOST TEMPLE</span></div><div class="status"><div class="pill">BÖLÜM <span id="level">01</span></div><div class="pill" id="connection">● ÇEVRİMDIŞI</div></div></div>
+<div class="top"><div class="brand">PLAY<b>TROOP</b> <span style="color:#8faeb7">/ LOST TEMPLE</span></div><div class="status"><div class="pill" id="roomCodeBadge" style="display:none;cursor:pointer" title="Oda kodunu kopyala">ODA <span id="roomCodeText">-----</span> ⧉</div><div class="pill">BÖLÜM <span id="level">01</span></div><div class="pill" id="connection">● ÇEVRİMDIŞI</div></div></div>
 <a id="exit" href="../">← PlayTroop</a>
 <div id="hud"><div class="playerTag"><i class="orb fire"></i><span id="fireName">ATEŞ · Oyuncu 1</span></div><div class="playerTag"><i class="orb water"></i><span id="waterName">SU · Oyuncu 2</span></div></div>
 <div id="mobileControls"><div class="pad"><button class="ctrl" data-key="left">‹</button><button class="ctrl" data-key="right">›</button></div><div class="pad"><button class="ctrl" data-key="jump">↑</button></div></div>
@@ -73,7 +73,7 @@ function baseLevel(){return {tick:0,done:false,players:[{x:125,y:532,vx:0,vy:0,w
 async function connect(code,isHost){
  if(!supa){setNote("Online bağlantı modülü yüklenemedi. Sayfayı yenile.");return}
  if(channel){try{await supa.removeChannel(channel)}catch{}channel=null}
- roomCode=code;host=isHost;joined=false;role=isHost?0:1;
+ roomCode=code;host=isHost;joined=false;role=isHost?0:1;$("roomCodeText").textContent=code;$("roomCodeBadge").style.display="block";
  channel=supa.channel("firewater-"+code,{config:{broadcast:{self:false},presence:{key:playerId}}});
  channel.on("presence",{event:"sync"},()=>{const state=channel.presenceState();const ids=Object.keys(state);players={};ids.forEach((id,i)=>{const p=state[id]?.[0]||{};players[id]={id,name:p.name||"Oyuncu",role:p.role??i}});const others=ids.filter(id=>id!==playerId);if(host&&others.length){const other=players[others[0]];if(other)other.role=1}updateNames();if(ids.length>=2){setNote("İki oyuncu bağlandı. Macera başlıyor!");if(host&&!world){world=baseLevel();send("start",{world,roomCode})}}else setNote("Oda hazır. Arkadaşını bekliyoruz… Kod: "+roomCode)});
  channel.on("broadcast",{event:"start"},({payload})=>{if(!host&&payload?.world){world=payload.world;role=1;beginGame()}});
@@ -92,6 +92,7 @@ window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup
 document.querySelectorAll(".ctrl").forEach(btn=>{const key=btn.dataset.key;const down=e=>{e.preventDefault();btn.classList.add("active");setInput(key,true)};const up=e=>{e.preventDefault();btn.classList.remove("active");setInput(key,false)};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("pointerleave",up)});
 $("create").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);let code=makeCode();$("roomCode").value=code;setNote("Oda oluşturuluyor…");await connect(code,true)};
 $("join").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);const code=$("roomCode").value.trim().toUpperCase();if(!ROOM_RE.test(code)){setNote("Lütfen 5 karakterli oda kodunu gir.");return}setNote("Odaya bağlanılıyor…");await connect(code,false)};
+$("roomCodeBadge").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);say("Oda kodu kopyalandı: "+roomCode)}catch{say("Oda kodun: "+roomCode)}};
 $("again").onclick=()=>{if(host){world=baseLevel();send("restart",{world});$("result").style.display="none";beginGame(false)}else say("Yeni oyunu oda sahibi başlatabilir.")};
 $("backMenu").onclick=()=>location.reload();
 function physics(dt){
