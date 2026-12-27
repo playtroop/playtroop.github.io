@@ -50,7 +50,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button class="btn blue" id="join">ODAYA KATIL</button>
 </div><div class="note" id="menuNote">İki farklı cihazdan aynı odaya bağlanın. Ücretsiz online.</div>
 </div></div>
-<div id="result"><div class="panel"><h2 class="logo">TAPINAK <span style="color:#ffd77a">TAMAMLANDI!</span></h2><p class="sub">Ateş ve Su birlikte başardı. Ekip çalışması kazandı!</p><button class="btn" id="again">YENİDEN OYNA</button><button class="btn secondary" id="backMenu" style="margin-top:9px">ANA MENÜ</button></div></div>
+<div id="result"><div class="panel"><h2 class="logo">TAPINAK <span style="color:#ffd77a">TAMAMLANDI!</span></h2><p class="sub">Ateş ve Su birlikte başardı. Ekip çalışması kazandı!</p><button class="btn" id="again">SONRAKİ BÖLÜM →</button><button class="btn secondary" id="backMenu" style="margin-top:9px">ANA MENÜ</button></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -62,26 +62,49 @@ const $=id=>document.getElementById(id), canvas=$("game"),ctx=canvas.getContext(
 const W=1280,H=720,ROOM_RE=/^[A-Z0-9]{5}$/;
 let supa=null,channel=null,roomCode="",playerId=crypto.randomUUID(),playerName="Oyuncu",role=0,host=false,joined=false,players={},world=null,raf=0,last=0,lastBroadcast=0,toastTimer=0;
 const input={left:false,right:false,jump:false},remoteInput={left:false,right:false,jump:false};
-let lastJump=false,level=1;
+let lastJump=false,level=1;const LEVEL_COUNT=20;
 if(window.supabase?.createClient){supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}
 function say(message){$("toast").textContent=message;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200)}
 function setNote(message){$("menuNote").textContent=message}
 function setConnection(s){$("connection").textContent=s}
 function makeCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
 function send(event,payload){if(channel&&joined)channel.send({type:"broadcast",event,payload})}
-function baseLevel(){return {tick:0,done:false,players:[{x:125,y:532,vx:0,vy:0,w:42,h:62,on:false,alive:true},{x:185,y:532,vx:0,vy:0,w:42,h:62,on:false,alive:true}],gems:[{x:375,y:478,type:0,taken:false},{x:870,y:475,type:1,taken:false},{x:642,y:315,type:0,taken:false},{x:1055,y:315,type:1,taken:false}],switches:[{x:520,y:584,pressed:false},{x:760,y:584,pressed:false}],gateOpen:false,waterGate:false,fireGate:false,started:true};}
+function baseLevel(n=1){
+ level=Math.max(1,Math.min(LEVEL_COUNT,n));
+ const platforms=[{x:0,y:620,w:1280,h:100}];
+ // Her bölümde yükselti düzeni değişir; ilerledikçe platformlar daralır ve sıçrama aralıkları artar.
+ const pattern=(level-1)%5;
+ const width=Math.max(112,190-Math.floor((level-1)/3)*10);
+ for(let i=0;i<6;i++){
+  const x=55+i*195;
+  const wave=[0,1,2,1,0,2][(i+pattern)%6];
+  const y=540-wave*(65+Math.min(12,level))*1;
+  platforms.push({x,y,w:width,h:22});
+ }
+ const pools=[];
+ const poolCount=Math.min(5,1+Math.floor((level-1)/4));
+ for(let i=0;i<poolCount;i++){const x=260+i*185+((level+i)%3)*18;pools.push({x,w:70+Math.min(38,level*2),type:(i+level)%2})}
+ const gemCount=Math.min(8,3+Math.floor((level-1)/3));
+ const gems=[];
+ for(let i=0;i<gemCount;i++){
+  const px=150+i*(960/Math.max(1,gemCount-1));
+  const plat=platforms[1+((i+pattern)%6)];
+  gems.push({x:px,y:Math.max(170,plat.y-38),type:i%2,taken:false});
+ }
+ return {tick:0,done:false,level,players:[{x:90,y:558,vx:0,vy:0,w:42,h:62,on:false,alive:true},{x:145,y:558,vx:0,vy:0,w:42,h:62,on:false,alive:true}],platforms,pools,gems,switches:[{x:520,y:584,pressed:false},{x:760,y:584,pressed:false}],gateOpen:false,waterGate:false,fireGate:false,started:true};
+}
 async function connect(code,isHost){
  if(!supa){setNote("Online bağlantı modülü yüklenemedi. Sayfayı yenile.");return}
  if(channel){try{await supa.removeChannel(channel)}catch{}channel=null}
  roomCode=code;host=isHost;joined=false;role=isHost?0:1;$("roomCodeText").textContent=code;$("roomCodeBadge").style.display="block";
  channel=supa.channel("firewater-"+code,{config:{broadcast:{self:false},presence:{key:playerId}}});
- channel.on("presence",{event:"sync"},()=>{const state=channel.presenceState();const ids=Object.keys(state);players={};ids.forEach((id,i)=>{const p=state[id]?.[0]||{};players[id]={id,name:p.name||"Oyuncu",role:p.role??i}});const others=ids.filter(id=>id!==playerId);if(host&&others.length){const other=players[others[0]];if(other)other.role=1}updateNames();if(ids.length>=2){setNote("İki oyuncu bağlandı. Macera başlıyor!");if(host&&!world){world=baseLevel();send("start",{world,roomCode})}}else setNote("Oda hazır. Arkadaşını bekliyoruz… Kod: "+roomCode)});
- channel.on("broadcast",{event:"start"},({payload})=>{if(!host&&payload?.world){world=payload.world;role=1;beginGame()}});
+ channel.on("presence",{event:"sync"},()=>{const state=channel.presenceState();const ids=Object.keys(state);players={};ids.forEach((id,i)=>{const p=state[id]?.[0]||{};players[id]={id,name:p.name||"Oyuncu",role:p.role??i}});const others=ids.filter(id=>id!==playerId);if(host&&others.length){const other=players[others[0]];if(other)other.role=1}updateNames();if(ids.length>=2){setNote("İki oyuncu bağlandı. Macera başlıyor!");if(host&&!world){world=baseLevel(level);send("start",{world,roomCode,level})}}else setNote("Oda hazır. Arkadaşını bekliyoruz… Kod: "+roomCode)});
+ channel.on("broadcast",{event:"start"},({payload})=>{if(!host&&payload?.world){world=payload.world;level=payload.level||payload.world.level||1;role=1;beginGame()}});
  channel.on("broadcast",{event:"input"},({payload})=>{if(host&&payload?.id!==playerId)Object.assign(remoteInput,payload.input||{})});
  channel.on("broadcast",{event:"state"},({payload})=>{if(!host&&payload?.world)world=payload.world});
  channel.on("broadcast",{event:"finish"},()=>showResult());
- channel.on("broadcast",{event:"restart"},({payload})=>{if(!host&&payload?.world)world=payload.world});
- channel.subscribe(async status=>{if(status==="SUBSCRIBED"){await channel.track({name:playerName,role,joinedAt:Date.now()});joined=true;setConnection("● ONLINE");$("menu").style.display="none";setNote("Bağlanıyor…");if(isHost){world=null;say("Oda kuruldu · Kod: "+code)}else{say("Odaya katıldın!");}beginGame(false)}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){setConnection("● BAĞLANTI HATASI");setNote("Bağlantı kurulamadı. Yeniden dene.")}});
+ channel.on("broadcast",{event:"restart"},({payload})=>{if(!host&&payload?.world){world=payload.world;level=payload.level||payload.world.level||1;$("level").textContent=String(level).padStart(2,"0")}});\n channel.on("broadcast",{event:"level"},({payload})=>{if(!host&&payload?.world){world=payload.world;level=payload.level;$("level").textContent=String(level).padStart(2,"0");$("result").style.display="none";say("Bölüm "+level+" başladı!")}});
+ channel.subscribe(async status=>{if(status==="SUBSCRIBED"){await channel.track({name:playerName,role,joinedAt:Date.now()});joined=true;setConnection("● ONLINE");$("menu").style.display="none";setNote("Bağlanıyor…");if(isHost){world=null;level=1;$("level").textContent=String(level).padStart(2,"0");say("Oda kuruldu · Kod: "+code)}else{say("Odaya katıldın!");}beginGame(false)}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){setConnection("● BAĞLANTI HATASI");setNote("Bağlantı kurulamadı. Yeniden dene.")}});
 }
 function beginGame(start=true){cancelAnimationFrame(raf);if(start&&host)world=baseLevel();last=performance.now();raf=requestAnimationFrame(loop)}
 function updateNames(){const vals=Object.values(players).sort((a,b)=>a.role-b.role);$("fireName").textContent="ATEŞ · "+(vals.find(p=>p.role===0)?.name||"Oyuncu 1");$("waterName").textContent="SU · "+(vals.find(p=>p.role===1)?.name||"Oyuncu 2")}
@@ -93,28 +116,30 @@ document.querySelectorAll(".ctrl").forEach(btn=>{const key=btn.dataset.key;const
 $("create").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);let code=makeCode();$("roomCode").value=code;setNote("Oda oluşturuluyor…");await connect(code,true)};
 $("join").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);const code=$("roomCode").value.trim().toUpperCase();if(!ROOM_RE.test(code)){setNote("Lütfen 5 karakterli oda kodunu gir.");return}setNote("Odaya bağlanılıyor…");await connect(code,false)};
 $("roomCodeBadge").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);say("Oda kodu kopyalandı: "+roomCode)}catch{say("Oda kodun: "+roomCode)}};
-$("again").onclick=()=>{if(host){world=baseLevel();send("restart",{world});$("result").style.display="none";beginGame(false)}else say("Yeni oyunu oda sahibi başlatabilir.")};
+$("again").onclick=()=>{if(!host){say("Sonraki bölümü oda sahibi başlatabilir.");return}if(level>=LEVEL_COUNT){say("Tüm 20 bölüm tamamlandı!");return}level++;world=baseLevel(level);$("level").textContent=String(level).padStart(2,"0");send("level",{world,level});$("result").style.display="none";beginGame(false);say("Bölüm "+level+" başladı!")};
 $("backMenu").onclick=()=>location.reload();
 function physics(dt){
  if(!world||!host||world.done)return;
- const platforms=[{x:0,y:620,w:1280,h:100},{x:70,y:540,w:300,h:24},{x:320,y:465,w:190,h:22},{x:560,y:385,w:190,h:22},{x:780,y:465,w:180,h:22},{x:950,y:385,w:250,h:22},{x:90,y:300,w:180,h:20},{x:390,y:245,w:170,h:20},{x:710,y:255,w:180,h:20},{x:1020,y:220,w:180,h:20}];
+ const platforms=world.platforms||[{x:0,y:620,w:1280,h:100}];
  const gates=[{x:605,y:490,w:28,h:130,open:world.gateOpen},{x:895,y:300,w:25,h:165,open:world.waterGate}];
  for(let i=0;i<2;i++){
   const p=world.players[i],ctl=i===role?input:remoteInput;
   if(!p.alive)continue;
-  p.vx=(ctl.right?1:0)-(ctl.left?1:0);p.vx*=245;
+  p.vx=((ctl.right?1:0)-(ctl.left?1:0))*Math.max(220,250-(level-1)*2);
   p.x+=p.vx*dt;p.x=Math.max(18,Math.min(W-p.w-18,p.x));
-  if(ctl.jump&&!p._jump&&!p.on)p.vy=-590;
+  if(ctl.jump&&!p._jump&&!p.on)p.vy=-Math.max(555,600-(level-1)*1.5);
   p._jump=ctl.jump;
-  p.vy=Math.min(900,p.vy+1450*dt);const oldY=p.y;p.y+=p.vy*dt;p.on=false;
-  for(const pl of platforms){if(p.x+p.w>pl.x&&p.x<pl.x+pl.w&&oldY+p.h<=pl.y+8&&p.y+p.h>=pl.y&&p.vy>=0){p.y=pl.y-p.h;p.vy=0;p.on=true}}
+  p.vy=Math.min(950,p.vy+1480*dt);const oldY=p.y;p.y+=p.vy*dt;p.on=false;
+  for(const pl of platforms){if(p.x+p.w>pl.x&&p.x<pl.x+pl.w&&oldY+p.h<=pl.y+10&&p.y+p.h>=pl.y&&p.vy>=0){p.y=pl.y-p.h;p.vy=0;p.on=true}}
   for(const g of gates){if(!g.open&&p.x+p.w>g.x&&p.x<g.x+g.w&&p.y+p.h>g.y&&p.y<g.y+g.h){if(p.vx>0)p.x=g.x-p.w-1;else if(p.vx<0)p.x=g.x+g.w+1}}
-  if(p.y>H+100){p.x=i===0?125:185;p.y=532;p.vy=0}
-  // Elemental pools are fatal only to the opposite character.
-  if(p.y+p.h>600&&p.x>425&&p.x<550&&i===0){p.x=i===0?125:185;p.y=532;p.vy=0}
-  if(p.y+p.h>600&&p.x>780&&p.x<900&&i===1){p.x=i===0?125:185;p.y=532;p.vy=0}
+  if(p.y>H+100){p.x=i===0?90:145;p.y=558;p.vy=0}
+  for(const hazard of (world.pools||[])){
+   if(p.y+p.h>590&&p.x+p.w>hazard.x&&p.x<hazard.x+hazard.w&&((hazard.type===0&&i===0)||(hazard.type===1&&i===1))){
+    p.x=i===0?90:145;p.y=558;p.vy=0;
+   }
+  }
  }
- for(const gem of world.gems){if(gem.taken)continue;const p=world.players[gem.type];if(Math.hypot(p.x+p.w/2-gem.x,p.y+p.h/2-gem.y)<43)gem.taken=true}
+ for(const gem of world.gems){if(gem.taken)continue;const p=world.players[gem.type];if(Math.hypot(p.x+p.w/2-gem.x,p.y+p.h/2-gem.y)<46)gem.taken=true}
  const all=world.gems.every(g=>g.taken);world.gateOpen=all;
  world.switches[0].pressed=world.players[0].x+world.players[0].w>500&&world.players[0].x<550&&world.players[0].y>540;
  world.switches[1].pressed=world.players[1].x+world.players[1].w>740&&world.players[1].x<790&&world.players[1].y>540;
@@ -126,8 +151,8 @@ function loop(now){const dt=Math.min(.035,(now-last)/1000||0);last=now;if(host){
 function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function glow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,"transparent");ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
 function drawBackground(t){
- const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#142d39");sky.addColorStop(.52,"#1b3c40");sky.addColorStop(1,"#0b1b23");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- glow(620,200,440,"#397d6d44");glow(1080,80,250,"#d5a65b22");
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#09253a");sky.addColorStop(.42,"#1c514d");sky.addColorStop(.78,"#345a48");sky.addColorStop(1,"#10252a");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ glow(620,200,500,"#62b98a55");glow(1080,80,280,"#e5b96b33");
  // distant temple silhouettes
  for(let i=0;i<8;i++){let x=i*180-30;ctx.fillStyle=i%2?"#19353a":"#214448";ctx.fillRect(x,260,120,370);ctx.fillRect(x-20,250,160,20);ctx.fillRect(x+12,220,96,18);ctx.fillRect(x+30,190,60,32)}
  // pillars and carved stone
@@ -138,11 +163,14 @@ function drawBackground(t){
  for(let i=0;i<55;i++){let x=(i*173+(t*.012*(i%3+1)))%W,y=(i*83+Math.sin(t*.001+i)*22)%560;ctx.fillStyle=i%3?"#b6e7b477":"#ffd98b88";ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill()}
 }
 function drawPlatforms(){
- const plats=[{x:0,y:620,w:1280,h:100},{x:70,y:540,w:300,h:24},{x:320,y:465,w:190,h:22},{x:560,y:385,w:190,h:22},{x:780,y:465,w:180,h:22},{x:950,y:385,w:250,h:22},{x:90,y:300,w:180,h:20},{x:390,y:245,w:170,h:20},{x:710,y:255,w:180,h:20},{x:1020,y:220,w:180,h:20}];
- for(const p of plats){const g=ctx.createLinearGradient(0,p.y,0,p.y+p.h);g.addColorStop(0,"#a4a27a");g.addColorStop(.18,"#596d5d");g.addColorStop(1,"#263c3b");rounded(p.x,p.y,p.w,p.h,5,g,"#c2b78b");ctx.fillStyle="#d2c68f";ctx.fillRect(p.x+5,p.y+3,p.w-10,3);for(let x=p.x+18;x<p.x+p.w-8;x+=42){ctx.fillStyle="#b3ad7b55";ctx.fillRect(x,p.y+9,18,2)}}
- // element pools
- const water=ctx.createLinearGradient(0,570,0,620);water.addColorStop(0,"#5be5ff");water.addColorStop(1,"#126a9c");ctx.fillStyle=water;ctx.fillRect(425,590,125,30);ctx.fillStyle="#b4f7ff88";for(let x=435;x<545;x+=22){ctx.beginPath();ctx.ellipse(x,598+Math.sin(performance.now()/280+x)*3,10,2,0,0,Math.PI*2);ctx.fill()}
- const lava=ctx.createLinearGradient(0,570,0,620);lava.addColorStop(0,"#ffbd60");lava.addColorStop(1,"#b52d22");ctx.fillStyle=lava;ctx.fillRect(780,590,120,30);glow(840,600,70,"#ff5d2433");
+ const plats=world?.platforms||[{x:0,y:620,w:1280,h:100}];
+ for(const p of plats){const g=ctx.createLinearGradient(0,p.y,0,p.y+p.h);g.addColorStop(0,"#d0c18c");g.addColorStop(.16,"#7d9676");g.addColorStop(.48,"#536e5d");g.addColorStop(1,"#263c3b");rounded(p.x,p.y,p.w,p.h,6,g,"#e0d09b");ctx.fillStyle="#f1dda0";ctx.fillRect(p.x+5,p.y+2,p.w-10,3);for(let x=p.x+14;x<p.x+p.w-8;x+=34){ctx.fillStyle="#d1c28a66";ctx.fillRect(x,p.y+9,15,2)}}
+ for(const hazard of (world?.pools||[])){
+  const x=hazard.x,w=hazard.w;
+  if(hazard.type===0){const gr=ctx.createLinearGradient(0,580,0,620);gr.addColorStop(0,"#75edff");gr.addColorStop(1,"#0878b8");ctx.fillStyle=gr;ctx.fillRect(x,590,w,30);glow(x+w/2,590,55,"#45dfff66")}
+  else{const gr=ctx.createLinearGradient(0,580,0,620);gr.addColorStop(0,"#ffd06a");gr.addColorStop(1,"#bb291b");ctx.fillStyle=gr;ctx.fillRect(x,590,w,30);glow(x+w/2,590,65,"#ff4d1d88")}
+  ctx.fillStyle="#ffffff88";for(let q=x+8;q<x+w-6;q+=24){ctx.beginPath();ctx.ellipse(q,594+Math.sin(performance.now()/230+q)*3,9,2,0,0,Math.PI*2);ctx.fill()}
+ }
 }
 function drawGates(){if(!world)return;const gates=[{x:605,y:490,w:28,h:130,open:world.gateOpen},{x:895,y:300,w:25,h:165,open:world.waterGate}];for(const g of gates){if(g.open)continue;rounded(g.x,g.y,g.w,g.h,5,"#253b3b","#c6b78a");for(let y=g.y+10;y<g.y+g.h;y+=22){ctx.fillStyle="#bcae7d";ctx.fillRect(g.x+5,y,g.w-10,4)}glow(g.x+g.w/2,g.y+g.h/2,60,"#f4cb7440")}}
 function drawGem(g,t){if(g.taken)return;const color=g.type===0?"#ff9a61":"#67e5ff";glow(g.x,g.y,48,color+"55");ctx.save();ctx.translate(g.x,g.y+Math.sin(t/330+g.x)*5);ctx.rotate(Math.PI/4);ctx.shadowColor=color;ctx.shadowBlur=22;const gr=ctx.createLinearGradient(-15,-20,15,20);gr.addColorStop(0,"#fff");gr.addColorStop(.25,color);gr.addColorStop(1,g.type===0?"#a92d20":"#1264aa");ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(17,0);ctx.lineTo(0,22);ctx.lineTo(-17,0);ctx.closePath();ctx.fill();ctx.restore()}
@@ -159,8 +187,15 @@ function drawCharacter(p,index,t){const fire=index===0,main=fire?"#ff754c":"#49c
  // limbs
  ctx.strokeStyle=dark;ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-11,27);ctx.lineTo(-14,39);ctx.moveTo(11,27);ctx.lineTo(14,39);ctx.moveTo(-13,5);ctx.lineTo(-21,17);ctx.moveTo(13,5);ctx.lineTo(21,17);ctx.stroke();
  ctx.restore();if(index===role){ctx.strokeStyle="#fff9";ctx.setLineDash([4,5]);ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-5,y-8,52,78,14);ctx.stroke();ctx.setLineDash([])}}
-function draw(t){drawBackground(t);drawPlatforms();drawGates();if(world){world.gems.forEach(g=>drawGem(g,t));world.switches.forEach(drawSwitch);world.players.forEach((p,i)=>drawCharacter(p,i,t));if(world.gateOpen){glow(1190,340,100,"#ffd77a55");ctx.fillStyle="#f5d17d";ctx.font="900 17px Outfit";ctx.textAlign="center";ctx.fillText("ÇIKIŞ",1190,330)}}else{ctx.fillStyle="#fff";ctx.font="800 28px Outfit";ctx.textAlign="center";ctx.fillText("ODANIN KURULMASI BEKLENİYOR",640,370)}}
-function showResult(){$("result").style.display="grid";say("Bölüm tamamlandı!")}
+function draw(t){
+ drawBackground(t);drawPlatforms();drawGates();
+ if(world){
+  world.gems.forEach(g=>drawGem(g,t));world.switches.forEach(drawSwitch);world.players.forEach((p,i)=>drawCharacter(p,i,t));
+  if(world.gateOpen){glow(1190,340,100,"#ffd77a55");ctx.fillStyle="#f5d17d";ctx.font="900 17px Outfit";ctx.textAlign="center";ctx.fillText("ÇIKIŞ",1190,330)}
+  ctx.save();ctx.fillStyle="#06131dcc";ctx.strokeStyle="#ffffff30";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(520,16,240,42,15);ctx.fill();ctx.stroke();ctx.fillStyle="#ffe0a0";ctx.font="800 17px Outfit";ctx.textAlign="center";ctx.fillText("BÖLÜM "+String(level).padStart(2,"0")+" / "+LEVEL_COUNT,640,43);ctx.restore();
+ }else{ctx.fillStyle="#fff";ctx.font="800 28px Outfit";ctx.textAlign="center";ctx.fillText("ODANIN KURULMASI BEKLENİYOR",640,370)}
+}
+function showResult(){$("result").style.display="grid";$("again").textContent=level>=LEVEL_COUNT?"TÜM BÖLÜMLER TAMAMLANDI":"SONRAKİ BÖLÜM →";$("again").disabled=level>=LEVEL_COUNT;say("Bölüm "+level+" tamamlandı!")}
 })();
 </script>
 </body></html>
