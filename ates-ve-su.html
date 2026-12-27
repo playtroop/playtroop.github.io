@@ -30,7 +30,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 @media(max-width:700px){#shell{width:100vw;height:100dvh;box-shadow:none}.top{padding:12px}.pill{padding:6px 9px}.brand{font-size:11px}#mobileControls{display:flex;bottom:10%}.playerTag{font-size:10px;padding:6px 8px}#hud{padding:10px}.panel{border-radius:20px}.sub{font-size:12px}}
 @media(orientation:portrait) and (max-width:900px){
  body{display:block}
- #shell{position:absolute;left:50%;top:50%;width:100dvh;height:100vw;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;box-shadow:none}
+ #shell{position:absolute;left:50%;top:50%;width:min(100dvh,calc(100vw * 1.7778));height:min(100vw,calc(100dvh * .5625));max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;box-shadow:none}
  canvas{width:100%;height:100%}
  #mobileControls{bottom:7%;padding:0 4%}
  #exit{top:8px;left:8px}
@@ -46,7 +46,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div class="top"><div class="brand">PLAY<b>TROOP</b> <span style="color:#8faeb7">/ LOST TEMPLE</span></div><div class="status"><div class="pill" id="roomCodeBadge" style="display:none;cursor:pointer" title="Oda kodunu kopyala">ODA <span id="roomCodeText">-----</span> ⧉</div><div class="pill">BÖLÜM <span id="level">01</span></div><div class="pill" id="connection">● ÇEVRİMDIŞI</div></div></div>
 <a id="exit" href="../">← PlayTroop</a>
 <div id="hud"><div class="playerTag"><i class="orb fire"></i><span id="fireName">ATEŞ · Oyuncu 1</span></div><div class="playerTag"><i class="orb water"></i><span id="waterName">SU · Oyuncu 2</span></div></div>
-<div id="mobileControls"><div class="pad"><button class="ctrl" data-key="left">‹</button><button class="ctrl" data-key="right">›</button></div><div class="pad"><button class="ctrl" data-key="jump">↑</button></div></div>
+<div id="mobileControls"><div class="pad"><button class="ctrl" data-key="left">‹</button><button class="ctrl" data-key="right">›</button></div><div class="pad"><button class="ctrl" id="switchCharacter" aria-label="Karakter değiştir">⇄</button><button class="ctrl" data-key="jump">↑</button></div></div>
 <div id="toast"></div>
 <div id="menu"><div class="panel">
 <h1 class="logo"><span class="f">ATEŞ</span> <span style="color:#d8e8ec">&</span> <span class="w">SU</span></h1>
@@ -124,7 +124,7 @@ async function enterImmersive(){
 function startSolo(){
  enterImmersive();solo=true;host=true;joined=false;role=0;playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);
  $("menu").style.display="none";$("roomCodeBadge").style.display="none";$("fireName").textContent="ATEŞ · "+playerName;$("waterName").textContent="SU · Bilgisayar yok";
- $("connection").textContent="● TEK OYUNCU";level=1;$("level").textContent="01";world=baseLevel(1);setNote("Tek kişilik macera");beginGame(false);say("Tek kişilik mod · TAB ile karakter değiştir");
+ $("connection").textContent="● TEK OYUNCU";level=1;$("level").textContent="01";world=baseLevel(1);setNote("Tek kişilik macera");beginGame(false);say("Tek kişilik mod · ⇄ veya TAB ile karakter değiştir");
 }
 function beginGame(start=true){cancelAnimationFrame(raf);if(start&&host)world=baseLevel();last=performance.now();raf=requestAnimationFrame(loop)}
 function updateNames(){const vals=Object.values(players).sort((a,b)=>a.role-b.role);$("fireName").textContent="ATEŞ · "+(vals.find(p=>p.role===0)?.name||"Oyuncu 1");$("waterName").textContent="SU · "+(vals.find(p=>p.role===1)?.name||"Oyuncu 2")}
@@ -134,6 +134,7 @@ function keyup(e){const k=e.key.toLowerCase();let key=null;if(k==="a"||k==="arro
 window.addEventListener("keydown",e=>{if(solo&&e.key==="Tab"){e.preventDefault();role=1-role;say(role===0?"ATEŞ kontrol ediliyor":"SU kontrol ediliyor");return}keydown(e)});window.addEventListener("keyup",keyup);window.addEventListener("blur",()=>{Object.keys(input).forEach(k=>setInput(k,false))});
 document.querySelectorAll(".ctrl").forEach(btn=>{const key=btn.dataset.key;const down=e=>{e.preventDefault();btn.classList.add("active");setInput(key,true)};const up=e=>{e.preventDefault();btn.classList.remove("active");setInput(key,false)};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("pointerleave",up)});
 $("solo").onclick=startSolo;
+$("switchCharacter").onclick=()=>{if(solo){role=1-role;say(role===0?"ATEŞ kontrol ediliyor":"SU kontrol ediliyor")}};
 $("create").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);let code=makeCode();$("roomCode").value=code;setNote("Oda oluşturuluyor…");await connect(code,true)};
 $("join").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);const code=$("roomCode").value.trim().toUpperCase();if(!ROOM_RE.test(code)){setNote("Lütfen 5 karakterli oda kodunu gir.");return}setNote("Odaya bağlanılıyor…");await connect(code,false)};
 $("roomCodeBadge").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);say("Oda kodu kopyalandı: "+roomCode)}catch{say("Oda kodun: "+roomCode)}};
