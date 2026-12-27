@@ -49,6 +49,39 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 @media (pointer:coarse) and (orientation:landscape){
  #mobileControls{bottom:max(3%,env(safe-area-inset-bottom));padding-left:max(3%,env(safe-area-inset-left));padding-right:max(3%,env(safe-area-inset-right))}
 }
+
+/* MOBILE GAMEPAD — viewport width and pointer detection independent */
+@media (max-width:1100px), (hover:none) {
+ #mobileControls{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;left:0!important;right:0!important;
+  bottom:max(4%,env(safe-area-inset-bottom))!important;
+  z-index:50!important;align-items:flex-end!important;
+  justify-content:space-between!important;padding-left:clamp(10px,4vw,44px)!important;
+  padding-right:clamp(10px,4vw,44px)!important;
+  pointer-events:none!important;transform:none!important;
+ }
+ #mobileControls .pad{display:flex!important;gap:clamp(8px,1.8vw,16px)!important;pointer-events:auto!important}
+ #mobileControls .ctrl{
+  display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;
+  width:clamp(58px,8vw,82px)!important;height:clamp(58px,8vw,82px)!important;
+  min-width:58px!important;min-height:58px!important;border-radius:50%!important;
+  color:#fff!important;font-size:clamp(25px,3.5vw,34px)!important;font-weight:900!important;
+  border:2px solid #ffffffa8!important;
+  background:linear-gradient(145deg,#254b5bF2,#071722F2)!important;
+  box-shadow:0 5px 22px #000b,inset 0 1px 0 #ffffff45!important;
+  touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+ }
+ #mobileControls .ctrl:active,#mobileControls .ctrl.active{
+  background:linear-gradient(145deg,#ffad70,#e65e39)!important;border-color:#fff!important;
+  transform:scale(.93)!important;
+ }
+}
+@media (max-width:1100px) and (orientation:landscape){
+ #mobileControls{bottom:max(3%,env(safe-area-inset-bottom))!important;padding-left:3%!important;padding-right:3%!important}
+}
+
 </style>
 </head>
 <body>
@@ -144,7 +177,26 @@ function setInput(key,val){input[key]=val;if(joined)send("input",{id:playerId,in
 function keydown(e){const k=e.key.toLowerCase();let key=null;if(k==="a"||k==="arrowleft")key="left";if(k==="d"||k==="arrowright")key="right";if(k==="w"||k==="arrowup"||k===" ")key="jump";if(key){e.preventDefault();setInput(key,true)}}
 function keyup(e){const k=e.key.toLowerCase();let key=null;if(k==="a"||k==="arrowleft")key="left";if(k==="d"||k==="arrowright")key="right";if(k==="w"||k==="arrowup"||k===" ")key="jump";if(key){e.preventDefault();setInput(key,false)}}
 window.addEventListener("keydown",e=>{if(solo&&e.key==="Tab"){e.preventDefault();role=1-role;say(role===0?"ATEŞ kontrol ediliyor":"SU kontrol ediliyor");return}keydown(e)});window.addEventListener("keyup",keyup);window.addEventListener("blur",()=>{Object.keys(input).forEach(k=>setInput(k,false))});
-document.querySelectorAll(".ctrl").forEach(btn=>{const key=btn.dataset.key;const down=e=>{e.preventDefault();btn.classList.add("active");setInput(key,true)};const up=e=>{e.preventDefault();btn.classList.remove("active");setInput(key,false)};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("pointerleave",up)});
+const mobileControls=$("mobileControls");
+function revealMobileControls(){
+ if(!mobileControls)return;
+ const show=window.innerWidth<=1100||navigator.maxTouchPoints>0;
+ if(show){mobileControls.style.setProperty("display","flex","important");mobileControls.style.setProperty("visibility","visible","important");mobileControls.style.setProperty("opacity","1","important");}
+}
+revealMobileControls();
+window.addEventListener("resize",revealMobileControls,{passive:true});
+window.addEventListener("orientationchange",()=>setTimeout(revealMobileControls,150));
+document.addEventListener("fullscreenchange",()=>setTimeout(revealMobileControls,100));
+document.querySelectorAll("#mobileControls .ctrl[data-key]").forEach(btn=>{
+ const key=btn.dataset.key;
+ const down=e=>{e.preventDefault();if(btn.setPointerCapture&&e.pointerId!==undefined){try{btn.setPointerCapture(e.pointerId)}catch{}}btn.classList.add("active");setInput(key,true)};
+ const up=e=>{e.preventDefault();btn.classList.remove("active");setInput(key,false)};
+ btn.addEventListener("pointerdown",down);
+ btn.addEventListener("pointerup",up);
+ btn.addEventListener("pointercancel",up);
+ btn.addEventListener("lostpointercapture",up);
+ btn.addEventListener("contextmenu",e=>e.preventDefault());
+});
 $("solo").onclick=startSolo;
 $("switchCharacter").onclick=()=>{if(solo){role=1-role;say(role===0?"ATEŞ kontrol ediliyor":"SU kontrol ediliyor")}};
 $("create").onclick=async()=>{playerName=($("playerName").value.trim()||"Oyuncu").slice(0,14);let code=makeCode();$("roomCode").value=code;setNote("Oda oluşturuluyor…");await connect(code,true)};
