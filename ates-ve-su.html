@@ -52,7 +52,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  <div class="pad"><button class="ctrl switch" id="switchBtn" aria-label="Karakter değiştir">⇄</button><button class="ctrl jump" data-key="jump" aria-label="Zıpla">↑</button></div>
 </div>
 <div id="toast"></div>
-<div id="menu"><div class="panel"><h1 class="logo"><span class="fireText">ATEŞ</span> <span style="color:#e7efff">&</span> <span class="waterText">SU</span></h1><p class="sub">Kadim tapınağın kapılarını aç. İki karakteri sırayla yönet, kendi kristallerini topla ve tehlikeli havuzlardan kaçın.</p><div class="actions"><button class="btn" id="startBtn">▶ MACERAYA BAŞLA</button><button class="btn secondary" id="howBtn">NASIL OYNANIR?</button></div><div class="hint">Telefon: ekrandaki tuşlar · Bilgisayar: A/D veya ←/→, W/↑/Boşluk zıplama, TAB karakter değiştir.</div></div></div>
+<div id="menu"><div class="panel"><h1 class="logo"><span class="fireText">ATEŞ</span> <span style="color:#e7efff">&</span> <span class="waterText">SU</span></h1><p class="sub">Altı kadim tapınağı keşfet. Ateş ve Su karakterlerini sırayla yönet, kendi kristallerini topla ve yalnızca kendi rengindeki havuzlardan güvenle geç.</p><div class="actions"><button class="btn" id="startBtn">▶ MACERAYA BAŞLA</button><button class="btn secondary" id="howBtn">NASIL OYNANIR?</button></div><div class="hint">Telefon: ekrandaki tuşlar · Bilgisayar: A/D veya ←/→, W/↑/Boşluk zıplama, TAB karakter değiştir.</div></div></div>
 <div id="result" style="display:none"><div class="panel"><h2 class="logo">BÖLÜM <span class="waterText">TAMAMLANDI!</span></h2><p class="sub" id="resultText">Harika! Bir sonraki tapınak seni bekliyor.</p><div class="actions"><button class="btn" id="nextBtn">SONRAKİ BÖLÜM →</button><button class="btn secondary" id="menuBtn">ANA MENÜ</button></div></div></div>
 <div id="pause" style="display:none"><div class="panel"><h2 class="logo">DURAKLATILDI</h2><p class="sub">Maceraya kaldığın yerden devam et.</p><button class="btn" id="resumeBtn">DEVAM ET</button></div></div>
 </div>
@@ -60,7 +60,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");
-const W=1280,H=720;
+const W=1280,H=720;\n// Altı farklı tapınak düzeni; son bölüm en zorlu parkurdur.
 let level=1,lives=3,active=0,playing=false,paused=false,last=0,raf=0,toastTimer=0,elapsed=0;
 const keys={left:false,right:false,jump:false},jumpBuffer=[0,0];
 let world=null;
@@ -76,9 +76,11 @@ function makeLevel(n){
  const layouts=[
   {plats:[[0,620,1280,100],[180,525,190,22],[440,450,180,22],[700,520,190,22],[970,430,180,22]],hazards:[[350,580,100,40,1],[640,580,105,40,0],[900,580,90,40,1]],gems:[[260,480,0],[520,405,1],[775,475,0],[1040,385,1],[610,565,0],[850,565,1]]},
   {plats:[[0,620,1280,100],[130,535,170,22],[370,460,160,22],[590,385,170,22],[830,465,170,22],[1060,385,150,22]],hazards:[[300,580,100,40,0],[540,580,110,40,1],[780,580,100,40,0],[1000,580,90,40,1]],gems:[[205,490,0],[445,415,1],[665,340,0],[905,420,1],[1135,340,0],[700,565,1],[360,565,0],[970,565,1]]},
-  {plats:[[0,620,1280,100],[100,530,160,22],[330,445,150,22],[560,360,160,22],[790,445,150,22],[1020,530,160,22]],hazards:[[260,580,100,40,1],[490,580,100,40,0],[720,580,100,40,1],[950,580,100,40,0]],gems:[[175,485,0],[405,400,1],[635,315,0],[865,400,1],[1095,485,0],[620,565,1],[870,565,0],[390,565,1],[1080,565,0]]}
+  {plats:[[0,620,1280,100],[100,530,160,22],[330,445,150,22],[560,360,160,22],[790,445,150,22],[1020,530,160,22]],hazards:[[260,580,100,40,1],[490,580,100,40,0],[720,580,100,40,1],[950,580,100,40,0]],gems:[[175,485,0],[405,400,1],[635,315,0],[865,400,1],[1095,485,0],[620,565,1],[870,565,0],[390,565,1],[1080,565,0]]},
+  {plats:[[0,620,1280,100],[120,535,150,22],[340,475,145,22],[555,410,145,22],[770,475,145,22],[985,535,165,22]],hazards:[[270,580,95,40,0],[475,580,95,40,1],[680,580,95,40,0],[885,580,95,40,1]],gems:[[190,490,0],[410,430,1],[625,365,0],[840,430,1],[1065,490,0],[375,565,1],[790,565,0],[1030,565,1]]},
+  {plats:[[0,620,1280,100],[80,540,145,22],[285,465,145,22],[490,390,145,22],[695,315,145,22],[900,390,145,22],[1100,465,130,22]],hazards:[[225,580,90,40,1],[430,580,90,40,0],[635,580,90,40,1],[840,580,90,40,0],[1045,580,90,40,1]],gems:[[150,495,0],[355,420,1],[560,345,0],[765,270,1],[970,345,0],[1160,420,1],[520,565,1],[930,565,0],[1110,565,1]]}
  ];
- const src=layouts[(n-1)%layouts.length],plats=src.plats.map(p=>({x:p[0],y:p[1],w:p[2],h:p[3]}));
+ const src=layouts[Math.min(n-1,layouts.length-1)],plats=src.plats.map(p=>({x:p[0],y:p[1],w:p[2],h:p[3]}));
  const hazards=src.hazards.map(h=>({x:h[0],y:h[1],w:h[2],h:h[3],type:h[4]}));
  const gems=src.gems.map((g,i)=>({x:g[0],y:g[1],type:g[2],taken:false,phase:i*1.7}));
  return {players:[{x:70,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1},{x:125,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1}],plats,hazards,gems,exit:{x:1175,y:515,w:55,h:105},tick:0};
@@ -117,7 +119,7 @@ document.querySelectorAll("#mobileControls [data-key]").forEach(btn=>{
 });
 $("switchBtn").addEventListener("click",switchPlayer);
 $("startBtn").onclick=startGame;
-$("howBtn").onclick=()=>toast("Kristalleri topla, renkli havuzlardan kaç, iki karakteri de çıkışa götür.");
+$("howBtn").onclick=()=>toast("Her karakter yalnızca kendi rengindeki havuzdan geçebilir. İki karakterin kristallerini topla ve ikisini de çıkışa götür.");
 $("resumeBtn").onclick=()=>{paused=false;$("pause").style.display="none";last=performance.now();raf=requestAnimationFrame(loop)};
 $("nextBtn").onclick=()=>{level++;lives=3;active=0;world=makeLevel(level);$("result").style.display="none";updateHud();last=performance.now();raf=requestAnimationFrame(loop)};
 $("menuBtn").onclick=()=>{playing=false;$("result").style.display="none";$("menu").style.display="grid"};
@@ -144,9 +146,10 @@ function update(dt){
  }
  for(const hz of world.hazards){
   const overlap=p.x+p.w>hz.x+7&&p.x<hz.x+hz.w-7&&p.y+p.h>hz.y+3&&p.y+p.h<hz.y+hz.h+30;
-  if(overlap){hurt(p);break}
+  // Ateş yalnızca ateş havuzundan, Su yalnızca su havuzundan güvenle geçer.
+  if(overlap && hz.type!==active){hurt(p);if(!playing)return;break}
  }
- if(p.y>H+70){hurt(p)}
+ if(p.y>H+70){hurt(p);if(!playing)return}
  for(const g of world.gems){
   if(g.taken||g.type!==active)continue;
   if(Math.hypot(p.x+p.w/2-g.x,p.y+p.h/2-g.y)<37){g.taken=true;toast("Kristal toplandı!");updateHud()}
