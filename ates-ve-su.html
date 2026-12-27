@@ -83,7 +83,7 @@ function makeLevel(n){
  const src=layouts[Math.min(n-1,layouts.length-1)],plats=src.plats.map(p=>({x:p[0],y:p[1],w:p[2],h:p[3]}));
  const hazards=src.hazards.map(h=>({x:h[0],y:h[1],w:h[2],h:h[3],type:h[4]}));
  const gems=src.gems.map((g,i)=>({x:g[0],y:g[1],type:g[2],taken:false,phase:i*1.7}));
- return {players:[{x:70,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1},{x:125,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1}],plats,hazards,gems,exit:{x:1175,y:515,w:55,h:105},tick:0};
+ return {players:[{element:0,x:70,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1},{element:1,x:125,y:558,vx:0,vy:0,w:34,h:56,ground:false,alive:true,face:1}],plats,hazards,gems,exit:{x:1175,y:515,w:55,h:105},tick:0};
 }
 function startGame(){
  level=1;lives=3;active=0;world=makeLevel(level);playing=true;paused=false;elapsed=0;
@@ -144,10 +144,16 @@ function update(dt){
    if(overlap&&oldBottom<=pl.y+8&&p.y+p.h>=pl.y){p.y=pl.y-p.h;p.vy=0;p.ground=true;break}
   }
  }
+ // Element eşleşmesi karakterin seçili durumundan değil, kendi sabit kimliğinden okunur.
+ // Böylece karakter değiştirme ve görsel renkler çarpışma kuralını karıştıramaz.
  for(const hz of world.hazards){
-  const overlap=p.x+p.w>hz.x+7&&p.x<hz.x+hz.w-7&&p.y+p.h>hz.y+3&&p.y+p.h<hz.y+hz.h+30;
-  // Ateş yalnızca ateş havuzundan, Su yalnızca su havuzundan güvenle geçer.
-  if(overlap && hz.type!==active){hurt(p);if(!playing)return;break}
+  const horizontal=p.x+p.w>hz.x+2&&p.x<hz.x+hz.w-2;
+  const vertical=p.y+p.h>hz.y+2&&p.y<hz.y+hz.h;
+  if(horizontal&&vertical&&p.element!==hz.type){
+   hurt(p);
+   if(!playing)return;
+   break;
+  }
  }
  if(p.y>H+70){hurt(p);if(!playing)return}
  for(const g of world.gems){
@@ -197,7 +203,7 @@ function drawWorld(t){
   ctx.strokeStyle="#f3dba055";ctx.lineWidth=1;ctx.strokeRect(pl.x+8,pl.y+10,pl.w-16,pl.h-1);
  }
  // Element havuzları: katmanlı, hareketli ve ışık saçan yüzey
- for(const h of world.hazards){const fire=h.type===0,c=fire?"#ff623d":"#25bdec";
+ for(const h of world.hazards){const fire=Number(h.type)===0,c=fire?"#ff623d":"#25bdec";
   ctx.save();ctx.shadowColor=c;ctx.shadowBlur=28;
   const liquid=ctx.createLinearGradient(0,h.y,0,h.y+h.h);liquid.addColorStop(0,fire?"#ffe2a0":"#d8fbff");liquid.addColorStop(.16,fire?"#ff9b42":"#65e7ff");liquid.addColorStop(.58,c);liquid.addColorStop(1,fire?"#741d35":"#104b86");
   ctx.fillStyle=liquid;ctx.beginPath();ctx.moveTo(h.x,h.y+8);for(let x=0;x<=h.w;x+=12)ctx.lineTo(h.x+x,h.y+6+Math.sin(t*.006+x*.075)*3);ctx.lineTo(h.x+h.w,h.y+h.h);ctx.lineTo(h.x,h.y+h.h);ctx.closePath();ctx.fill();ctx.restore();
@@ -205,7 +211,7 @@ function drawWorld(t){
   glow(h.x+h.w/2,h.y+3,75,c+"55");
  }
  // Kristaller: çok yüzeyli, parlak değerli taşlar
- for(const g of world.gems){if(g.taken)continue;const fire=g.type===0,c=fire?"#ff9b62":"#6ee9ff",y=g.y+Math.sin(t*.0035+g.phase)*5;
+ for(const g of world.gems){if(g.taken)continue;const fire=Number(g.type)===0,c=fire?"#ff9b62":"#6ee9ff",y=g.y+Math.sin(t*.0035+g.phase)*5;
   glow(g.x,y,58,c+"55");ctx.save();ctx.translate(g.x,y);ctx.rotate(Math.sin(t*.0018+g.phase)*.16);
   ctx.shadowColor=c;ctx.shadowBlur=24;ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(15,-7);ctx.lineTo(12,12);ctx.lineTo(0,20);ctx.lineTo(-12,12);ctx.lineTo(-15,-7);ctx.closePath();
   const gem=ctx.createLinearGradient(-15,-18,15,18);gem.addColorStop(0,"#fff");gem.addColorStop(.24,c);gem.addColorStop(.7,fire?"#dc4d43":"#168bc0");gem.addColorStop(1,fire?"#77263d":"#10456f");ctx.fillStyle=gem;ctx.fill();ctx.shadowBlur=0;
@@ -219,7 +225,7 @@ function drawWorld(t){
  world.players.forEach((p,i)=>drawCharacter(p,i,t));
 }
 function drawCharacter(p,i,t){
- const fire=i===0,c=fire?"#ff784d":"#43d7ff",dark=fire?"#a93634":"#125e91",x=p.x+p.w/2,y=p.y+p.h/2;
+ const fire=p.element===0,c=fire?"#ff784d":"#43d7ff",dark=fire?"#a93634":"#125e91",x=p.x+p.w/2,y=p.y+p.h/2;
  glow(x,y,88,fire?"#ff714b66":"#4ddaff66");
  ctx.save();ctx.translate(x,y);if(p.face<0)ctx.scale(-1,1);
  const step=p.ground?Math.sin(t*.014+p.x*.04)*4:0;
