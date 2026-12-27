@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080f1b">
+<title>Lost Temple 3D | PlayTroop</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="game">
+ <canvas id="viewport"></canvas>
+ <div class="vignette"></div>
+ <header class="hud"><a class="brand" href="../">PLAY<span>TROOP</span></a><div class="stats"><span>✦ <b id="crystals">0</b>/5</span><span>♥ <b id="health">100</b></span></div></header>
+ <div id="crosshair"></div>
+ <section id="intro" class="overlay">
+  <div class="panel"><div class="eyebrow">PLAYTROOP ORIGINAL · 3D ADVENTURE</div><h1>LOST<br><em>TEMPLE</em></h1>
+  <p>Unutulmuş tapınağı keşfet. Kristalleri bul, antik kapıyı aç ve tehlikelerden kaç.</p>
+  <button id="play">MACERAYA BAŞLA <span>→</span></button>
+  <small>WASD / yön tuşları: hareket · Fare: kamera · SPACE: zıpla · E: etkileşim<br>Mobil: sol joystick + sağ kamera alanı</small></div>
+ </section>
+ <div id="message" class="message">Tapınağı keşfet ve 5 kristali topla.</div>
+ <div id="mobileUI"><div id="joystick"><div id="stick"></div></div><div class="mobileActions"><button id="jump">↑</button><button id="interact">E</button></div><div id="lookArea"></div></div>
+ <section id="pause" class="overlay hidden"><div class="panel compact"><div class="eyebrow">EXPLORATION PAUSED</div><h2>DURAKLATILDI</h2><button id="resume">DEVAM ET</button><button id="fullscreen" class="ghost">TAM EKRAN</button></div></section>
+ <div id="loading">3D DÜNYA HAZIRLANIYOR…</div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body></html>
